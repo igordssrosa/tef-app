@@ -15,6 +15,11 @@ import { Carregando } from "@/components/carregando";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DadosPessoais } from "./dados-pessoais";
+import { listarGolsDoMembro } from "@/lib/gols/dados";
+import { detalheGol, ordenarGols } from "@/lib/gols/tipos";
+import { ROTULO_TIPO_JOGO, textoConfronto } from "@/lib/jogos/tipos";
+import { dataNumerica } from "@/lib/datas";
+import { BadgeResultado } from "@/components/jogos/badge-resultado";
 
 export async function generateMetadata({
   params,
@@ -118,10 +123,87 @@ async function Perfil({ params }: Pick<PageProps<"/elenco/[id]">, "params">) {
         <DadosPessoais id={membro.id} />
       </SoDiretoria>
 
-      <section className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-        Gols e jogos em que marcou aparecem aqui a partir da Fase 4.
-      </section>
+      <Suspense fallback={<Carregando />}>
+        <GolsDoMembro membro={membro} />
+      </Suspense>
     </>
+  );
+}
+
+/** Total de gols, gols por temporada e os jogos em que marcou. */
+async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
+  const jogos = await listarGolsDoMembro(membro.id);
+  const total = jogos.reduce((soma, j) => soma + j.gols.length, 0);
+
+  // Diretor que não joga e nunca marcou: nada a mostrar.
+  if (total === 0 && !membro.eh_jogador) return null;
+
+  const porTemporada = new Map<number, number>();
+  for (const { jogo, gols } of jogos) {
+    porTemporada.set(jogo.temporada, (porTemporada.get(jogo.temporada) ?? 0) + gols.length);
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">Gols</h2>
+
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border p-4">
+        <div className="flex flex-col">
+          <span className="text-4xl font-black tabular-nums">{total}</span>
+          <span className="text-sm text-muted-foreground">
+            {total === 1 ? "gol pelo TEF" : "gols pelo TEF"}
+          </span>
+        </div>
+        {porTemporada.size > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {[...porTemporada.entries()]
+              .sort((a, b) => b[0] - a[0])
+              .map(([ano, n]) => (
+                <li key={ano}>
+                  <Badge variant="secondary" className="tabular-nums">
+                    {ano}: {n} {n === 1 ? "gol" : "gols"}
+                  </Badge>
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
+
+      {jogos.length > 0 && (
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {jogos.map(({ jogo, gols }) => {
+            const detalhes = ordenarGols(gols).map(detalheGol).filter(Boolean).join(" · ");
+            return (
+              <li key={jogo.id}>
+                <Link
+                  href={`/jogos/${jogo.id}`}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
+                >
+                  {jogo.resultado && <BadgeResultado resultado={jogo.resultado} />}
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">{textoConfronto(jogo)}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {dataNumerica(jogo.data)} ·{" "}
+                      {jogo.competicao_nome ?? ROTULO_TIPO_JOGO.amistoso}
+                      {detalhes && ` · ${detalhes}`}
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums">
+                    {gols.length} {gols.length === 1 ? "gol" : "gols"}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {total === 0 && (
+        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+          Ainda sem gols pelo TEF.
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -65,6 +65,9 @@ export async function atualizarJogo(
     .select("id");
   if (error || !data?.length) {
     console.error("[jogos] erro ao atualizar:", error?.code, error?.message);
+    // P0001 = aviso do banco escrito por nós (ex.: placar menor que os
+    // gols já lançados na súmula). Mostra a mensagem como veio.
+    if (error?.code === "P0001") return { erro: error.message };
     return { erro: mensagemErroBanco(error?.code ?? "42501") };
   }
 

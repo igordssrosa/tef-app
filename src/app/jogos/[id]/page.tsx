@@ -29,7 +29,11 @@ import { SoDiretoria } from "@/components/so-diretoria";
 import { Carregando } from "@/components/carregando";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { iniciais } from "@/lib/membros/tipos";
+import { iniciais, nomeExibicao } from "@/lib/membros/tipos";
+import { listarMembrosPublicos } from "@/lib/membros/dados";
+import { listarGolsDoJogo } from "@/lib/gols/dados";
+import { ListaGols } from "@/components/jogos/lista-gols";
+import { Sumula, type JogadorSumula } from "@/components/jogos/sumula";
 
 export async function generateMetadata({
   params,
@@ -159,10 +163,74 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
         </Suspense>
       </SoDiretoria>
 
-      <section className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-        A súmula de gols aparece aqui a partir da Fase 4.
-      </section>
+      <Suspense fallback={<Carregando />}>
+        <GolsDoJogo jogo={jogo} />
+      </Suspense>
     </>
+  );
+}
+
+/**
+ * Gols do jogo. Visitante vê só a lista de quem marcou; a diretoria
+ * logada vê a súmula com +1 / −1 por jogador.
+ */
+async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
+  const [gols, membros] = await Promise.all([
+    listarGolsDoJogo(jogo.id),
+    listarMembrosPublicos(),
+  ]);
+  const nomes = Object.fromEntries(membros.map((m) => [m.id, nomeExibicao(m)]));
+
+  const publico =
+    gols.length > 0 ? (
+      <section className="flex flex-col gap-3 rounded-xl border p-4">
+        <h2 className="font-semibold">Gols do TEF</h2>
+        <ListaGols gols={gols} nomes={nomes} />
+      </section>
+    ) : null;
+
+  // Só jogo realizado tem súmula (o banco recusa gol em W.O., agendado
+  // ou cancelado). Agendado: a diretoria vê a dica de como abrir.
+  if (jogo.status !== "realizado") {
+    if (jogo.status !== "agendado") return null;
+    return (
+      <SoDiretoria>
+        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+          A súmula de gols abre quando o jogo estiver como <strong>Realizado</strong>:
+          edite o jogo e lance o placar.
+        </p>
+      </SoDiretoria>
+    );
+  }
+
+  // Na súmula: jogadores ativos + quem já marcou neste jogo (mesmo que
+  // hoje esteja inativo). Ordem fixa (os botões não "pulam" ao tocar):
+  // por nome, goleiros por último.
+  const autores = new Set(gols.map((g) => g.membro_id));
+  const jogadores: JogadorSumula[] = membros
+    .filter((m) => (m.eh_jogador && m.ativo) || autores.has(m.id))
+    .map((m) => ({
+      id: m.id,
+      nome: nomeExibicao(m),
+      foto_url: m.foto_url,
+      numero_camisa: m.numero_camisa,
+      posicao: m.posicao,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.posicao === "goleiro") - Number(b.posicao === "goleiro") ||
+        a.nome.localeCompare(b.nome, "pt-BR"),
+    );
+
+  return (
+    <SoDiretoria fallback={publico}>
+      <Sumula
+        jogoId={jogo.id}
+        golsPro={jogo.gols_pro ?? 0}
+        gols={gols}
+        jogadores={jogadores}
+      />
+    </SoDiretoria>
   );
 }
 

@@ -10,9 +10,9 @@ import {
   type Gol,
   type TipoGol,
 } from "@/lib/gols/tipos";
-import { ROTULO_POSICAO, type Posicao } from "@/lib/membros/tipos";
+import { ROTULO_POSICAO } from "@/lib/membros/tipos";
 import { FotoMembro } from "@/components/membros/foto-membro";
-import { ListaGols } from "@/components/jogos/lista-gols";
+import { ListaGols, type AutorGol } from "@/components/jogos/lista-gols";
 import { Mensagem } from "@/components/mensagem";
 import { classeCampo } from "@/components/form/campos";
 import { Button } from "@/components/ui/button";
@@ -27,13 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-export type JogadorSumula = {
-  id: string;
-  nome: string;
-  foto_url: string | null;
-  numero_camisa: number | null;
-  posicao: Posicao | null;
-};
+export type JogadorSumula = AutorGol;
 
 type Props = {
   jogoId: string;
@@ -68,7 +62,7 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
   const faltam = golsPro - lancados;
   const podeAdicionar = faltam > 0;
 
-  const nomes = Object.fromEntries(jogadores.map((j) => [j.id, j.nome]));
+  const autores = Object.fromEntries(jogadores.map((j) => [j.id, j]));
   const golsDe = (membroId: string | null) =>
     golsNaTela.filter((g) => g.membro_id === membroId);
   /** Gols já confirmados pelo banco (só esses dá para tirar com −1). */
@@ -140,7 +134,7 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
 
       {golsNaTela.length > 0 && (
         <div className="rounded-xl border p-4">
-          <ListaGols gols={golsNaTela} nomes={nomes} />
+          <ListaGols gols={golsNaTela} autores={autores} />
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   CalendarDays,
+  Goal,
   Clock,
   Home,
   Lock,
@@ -29,10 +30,10 @@ import { SoDiretoria } from "@/components/so-diretoria";
 import { Carregando } from "@/components/carregando";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { iniciais, nomeExibicao } from "@/lib/membros/tipos";
+import { iniciais, nomeExibicao, type MembroPublico } from "@/lib/membros/tipos";
 import { listarMembrosPublicos } from "@/lib/membros/dados";
 import { listarGolsDoJogo } from "@/lib/gols/dados";
-import { ListaGols } from "@/components/jogos/lista-gols";
+import { ListaGols, resumoAutores, type AutorGol } from "@/components/jogos/lista-gols";
 import { Sumula, type JogadorSumula } from "@/components/jogos/sumula";
 
 export async function generateMetadata({
@@ -112,6 +113,12 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
           </Time>
         </div>
 
+        {jogo.status === "realizado" && (
+          <Suspense>
+            <AutoresNoPlacar jogoId={jogo.id} />
+          </Suspense>
+        )}
+
         {penaltis && <span className="text-sm text-sidebar-foreground/80">{penaltis}</span>}
 
         <div className="flex items-center gap-2">
@@ -179,13 +186,18 @@ async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
     listarGolsDoJogo(jogo.id),
     listarMembrosPublicos(),
   ]);
-  const nomes = Object.fromEntries(membros.map((m) => [m.id, nomeExibicao(m)]));
+  const autores = Object.fromEntries(membros.map((m) => [m.id, paraAutor(m)]));
 
   const publico =
     gols.length > 0 ? (
       <section className="flex flex-col gap-3 rounded-xl border p-4">
-        <h2 className="font-semibold">Gols do TEF</h2>
-        <ListaGols gols={gols} nomes={nomes} />
+        <h2 className="flex items-center justify-between font-semibold">
+          Gols do TEF
+          <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-foreground tabular-nums">
+            {gols.length}
+          </span>
+        </h2>
+        <ListaGols gols={gols} autores={autores} />
       </section>
     ) : null;
 
@@ -206,16 +218,10 @@ async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
   // Na súmula: jogadores ativos + quem já marcou neste jogo (mesmo que
   // hoje esteja inativo). Ordem fixa (os botões não "pulam" ao tocar):
   // por nome, goleiros por último.
-  const autores = new Set(gols.map((g) => g.membro_id));
+  const marcaram = new Set(gols.map((g) => g.membro_id));
   const jogadores: JogadorSumula[] = membros
-    .filter((m) => (m.eh_jogador && m.ativo) || autores.has(m.id))
-    .map((m) => ({
-      id: m.id,
-      nome: nomeExibicao(m),
-      foto_url: m.foto_url,
-      numero_camisa: m.numero_camisa,
-      posicao: m.posicao,
-    }))
+    .filter((m) => (m.eh_jogador && m.ativo) || marcaram.has(m.id))
+    .map(paraAutor)
     .sort(
       (a, b) =>
         Number(a.posicao === "goleiro") - Number(b.posicao === "goleiro") ||
@@ -231,6 +237,37 @@ async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
         jogadores={jogadores}
       />
     </SoDiretoria>
+  );
+}
+
+function paraAutor(m: MembroPublico): AutorGol {
+  return {
+    id: m.id,
+    nome: nomeExibicao(m),
+    foto_url: m.foto_url,
+    numero_camisa: m.numero_camisa,
+    posicao: m.posicao,
+  };
+}
+
+/** Autores embaixo do TEF no placar, como nos apps de futebol. */
+async function AutoresNoPlacar({ jogoId }: { jogoId: string }) {
+  const [gols, membros] = await Promise.all([
+    listarGolsDoJogo(jogoId),
+    listarMembrosPublicos(),
+  ]);
+  if (gols.length === 0) return null;
+  const nomes = Object.fromEntries(membros.map((m) => [m.id, nomeExibicao(m)]));
+  return (
+    <ul className="flex w-full flex-col gap-1 border-t border-white/10 pt-3 text-xs text-sidebar-foreground/85">
+      {resumoAutores(gols, nomes).map((a) => (
+        <li key={a.chave} className="flex items-center gap-1.5">
+          <Goal className="size-3.5 shrink-0" />
+          <span className="font-semibold">{a.nome}</span>
+          {a.detalhe && <span className="text-sidebar-foreground/60">{a.detalhe}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 

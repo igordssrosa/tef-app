@@ -10,7 +10,21 @@ import { BlocoConta, ItensPrivados, LinkAreaDiretoria } from "./itens-sessao";
 
 /** Menu lateral fixo (só no desktop, a partir de md). */
 export function MenuLateral() {
-  const pathname = usePathname();
+  // Em rotas com parte variável (ex.: /elenco/[id]) o endereço só é
+  // conhecido na hora da visita: o menu sai primeiro sem destaque e o
+  // item ativo aparece logo em seguida.
+  return (
+    <Suspense fallback={<MenuLateralBase pathname="" />}>
+      <MenuLateralComRota />
+    </Suspense>
+  );
+}
+
+function MenuLateralComRota() {
+  return <MenuLateralBase pathname={usePathname()} />;
+}
+
+function MenuLateralBase({ pathname }: { pathname: string }) {
 
   const renderItem = (item: ItemNav) => {
     const ativo = estaAtivo(pathname, item.href);

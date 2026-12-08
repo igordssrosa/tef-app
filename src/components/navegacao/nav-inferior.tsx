@@ -17,7 +17,21 @@ import { BlocoConta, ItensPrivados, LinkAreaDiretoria } from "./itens-sessao";
 
 /** Barra de navegação inferior (só no celular, abaixo de md). */
 export function NavInferior() {
-  const pathname = usePathname();
+  // Em rotas com parte variável (ex.: /elenco/[id]) o endereço só é
+  // conhecido na hora da visita: o menu sai primeiro sem destaque e o
+  // item ativo aparece logo em seguida.
+  return (
+    <Suspense fallback={<NavInferiorBase pathname="" />}>
+      <NavInferiorComRota />
+    </Suspense>
+  );
+}
+
+function NavInferiorComRota() {
+  return <NavInferiorBase pathname={usePathname()} />;
+}
+
+function NavInferiorBase({ pathname }: { pathname: string }) {
   const [maisAberto, setMaisAberto] = useState(false);
 
   // Rotas que ficam dentro de "Mais": o botão "Mais" aparece ativo nelas.

@@ -1,0 +1,61 @@
+"use client";
+
+import { Suspense } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "cn";
+import { Escudo } from "@/components/escudo";
+import { ITENS_PRINCIPAIS, ITENS_SECUNDARIOS, estaAtivo, type ItemNav } from "./itens";
+import { BlocoConta, ItensPrivados, LinkAreaDiretoria } from "./itens-sessao";
+
+/** Menu lateral fixo (só no desktop, a partir de md). */
+export function MenuLateral() {
+  const pathname = usePathname();
+
+  const renderItem = (item: ItemNav) => {
+    const ativo = estaAtivo(pathname, item.href);
+    const Icone = item.icone;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={ativo ? "page" : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          ativo
+            ? "bg-sidebar-primary text-sidebar-primary-foreground"
+            : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+        )}
+      >
+        <Icone className="size-4" />
+        {item.rotulo}
+      </Link>
+    );
+  };
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+      <Link href="/" className="flex items-center gap-3 px-5 py-5">
+        <Escudo />
+        <span className="leading-tight">
+          <span className="block font-bold">TEF Futebol Clube</span>
+          <span className="block text-xs opacity-70">Central da Diretoria</span>
+        </span>
+      </Link>
+
+      <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Menu principal">
+        {ITENS_PRINCIPAIS.map(renderItem)}
+        {ITENS_SECUNDARIOS.map(renderItem)}
+        <Suspense fallback={null}>
+          <ItensPrivados renderItem={renderItem} />
+        </Suspense>
+      </nav>
+
+      <div className="border-t border-sidebar-border px-3 py-3">
+        <Suspense fallback={<LinkAreaDiretoria />}>
+          <BlocoConta />
+        </Suspense>
+      </div>
+    </aside>
+  );
+}

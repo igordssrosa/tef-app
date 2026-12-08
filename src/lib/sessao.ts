@@ -31,11 +31,12 @@ export const getSessao = cache(async (): Promise<Sessao | null> => {
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const { data: perfil } = await supabase
+  const { data: perfil, error } = await supabase
     .from("perfis")
     .select("papel")
     .eq("id", claims.sub)
     .maybeSingle();
+  if (error) console.error("[sessao] erro ao ler perfil:", error.code, error.message);
 
   return {
     userId: claims.sub,

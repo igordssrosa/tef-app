@@ -42,3 +42,19 @@ next-env.d.ts
 
 # o modelo de variáveis pode ir para o git
 !.env.example
+
+# nunca versionar chaves, certificados, dumps do banco ou logs
+*.key
+*.p12
+*.pfx
+*.crt
+*credentials*.json
+*service-account*.json
+*.dump
+*.backup
+backup*.sql
+*.log
+
+# pasta local do Supabase CLI (se um dia for usada)
+supabase/.temp/
+supabase/.branches/

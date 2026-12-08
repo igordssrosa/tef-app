@@ -12,8 +12,7 @@ import {
   type Resultado,
 } from "@/lib/jogos/tipos";
 import { CartaoJogo } from "@/components/jogos/cartao-jogo";
-import { classeSelect } from "@/components/form/campos";
-import { cn } from "@/lib/utils";
+import { Filtro } from "@/components/form/filtro";
 
 type Props = {
   jogos: JogoPublico[];
@@ -140,31 +139,5 @@ function Grupo({ titulo, jogos }: { titulo: string; jogos: JogoPublico[] }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-function Filtro({
-  rotulo,
-  valor,
-  onChange,
-  desabilitado,
-  children,
-}: {
-  rotulo: string;
-  valor: string;
-  onChange: (valor: string) => void;
-  desabilitado?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <select
-      aria-label={rotulo}
-      value={valor}
-      disabled={desabilitado}
-      onChange={(e) => onChange(e.target.value)}
-      className={cn(classeSelect, "h-10", valor && "border-primary font-medium")}
-    >
-      {children}
-    </select>
   );
 }

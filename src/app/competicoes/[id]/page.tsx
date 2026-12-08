@@ -7,6 +7,9 @@ import { buscarCompeticao } from "@/lib/competicoes/dados";
 import { listarJogosPublicos } from "@/lib/jogos/dados";
 import { ROTULO_TIPO_COMPETICAO } from "@/lib/competicoes/tipos";
 import { calcularCampanha } from "@/lib/jogos/tipos";
+import { listarArtilharia } from "@/lib/estatisticas/dados";
+import { montarArtilharia } from "@/lib/estatisticas/tipos";
+import { ListaArtilharia } from "@/components/estatisticas/lista-artilharia";
 import { dataNumerica } from "@/lib/datas";
 import { BadgeStatusCompeticao } from "@/components/competicoes/badge-status";
 import { CartaoJogo } from "@/components/jogos/cartao-jogo";
@@ -54,11 +57,16 @@ export default function PaginaCompeticao({ params }: PageProps<"/competicoes/[id
 
 async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params">) {
   const { id } = await params;
-  const [competicao, todos] = await Promise.all([buscarCompeticao(id), listarJogosPublicos()]);
+  const [competicao, todos, artilharia] = await Promise.all([
+    buscarCompeticao(id),
+    listarJogosPublicos(),
+    listarArtilharia(),
+  ]);
   if (!competicao) notFound();
 
   const jogos = todos.filter((j) => j.competicao_id === id);
   const campanha = calcularCampanha(jogos);
+  const artilheiros = montarArtilharia(artilharia.filter((a) => a.competicao_id === id));
   // Em ordem cronológica: dá para "ler" a campanha de cima para baixo.
   const emOrdem = [...jogos].reverse();
 
@@ -127,6 +135,13 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
         <ResumoCampanha campanha={campanha} />
       </section>
 
+      {artilheiros.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-muted-foreground">Artilheiros</h2>
+          <ListaArtilharia artilheiros={artilheiros} />
+        </section>
+      )}
+
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-muted-foreground">
@@ -157,10 +172,6 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-        Os artilheiros da competição aparecem aqui depois da súmula de gols (Fase 4).
       </section>
     </>
   );

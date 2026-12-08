@@ -1,8 +1,42 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { EmConstrucao } from "@/components/em-construcao";
+import { listarJogosPublicos } from "@/lib/jogos/dados";
+import { listarCompeticoes } from "@/lib/competicoes/dados";
+import { listarArtilharia, listarEstatisticasTime } from "@/lib/estatisticas/dados";
+import { Carregando } from "@/components/carregando";
+import { PainelEstatisticas } from "./painel-estatisticas";
 
-export const metadata: Metadata = { title: "Estatísticas" };
+export const metadata: Metadata = {
+  title: "Estatísticas",
+  description: "Campanha, artilharia e retrospecto do TEF Futebol Clube.",
+  openGraph: {
+    title: "Estatísticas | TEF Futebol Clube",
+    description: "Campanha, artilharia e retrospecto do TEF Futebol Clube.",
+  },
+};
 
-export default function Pagina() {
-  return <EmConstrucao titulo="Estatísticas" fase={5} />;
+export default async function PaginaEstatisticas() {
+  // Tudo vem do cache (igual para todos os visitantes).
+  const [linhas, artilharia, jogos, competicoes] = await Promise.all([
+    listarEstatisticasTime(),
+    listarArtilharia(),
+    listarJogosPublicos(),
+    listarCompeticoes(),
+  ]);
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
+      <h1 className="text-2xl font-bold tracking-tight">Estatísticas</h1>
+      {/* Os filtros leem o endereço, que só existe na hora da visita. */}
+      <Suspense fallback={<Carregando />}>
+        <PainelEstatisticas
+          linhas={linhas}
+          artilharia={artilharia}
+          // Só os jogos com resultado interessam aqui.
+          jogos={jogos.filter((j) => j.resultado !== null)}
+          competicoes={competicoes.map(({ id, nome, temporada }) => ({ id, nome, temporada }))}
+        />
+      </Suspense>
+    </div>
+  );
 }

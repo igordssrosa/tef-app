@@ -163,10 +163,13 @@ export function calcularCampanha(
   return {
     ...c,
     saldo: c.gp - c.gc,
-    aproveitamento: c.jogos
-      ? Math.round(((c.v * 3 + c.e) / (c.jogos * 3)) * 1000) / 10
-      : null,
+    aproveitamento: calcularAproveitamento(c.v, c.e, c.jogos),
   };
+}
+
+/** (V*3 + E) / (jogos*3) * 100, com uma casa decimal; null sem jogos. */
+export function calcularAproveitamento(v: number, e: number, jogos: number) {
+  return jogos ? Math.round(((v * 3 + e) / (jogos * 3)) * 1000) / 10 : null;
 }
 
 // ---------------------------------------------------------------------

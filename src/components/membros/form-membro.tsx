@@ -14,13 +14,12 @@ import {
   type ValoresMembro,
 } from "@/lib/membros/tipos";
 import { Mensagem } from "@/components/mensagem";
+import { Campo, Secao, classeCampo, classeSelect } from "@/components/form/campos";
 import { SeletorFoto, type FotoEscolhida } from "@/components/membros/seletor-foto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 
 type Props = {
   /** Server Action que salva (criarMembro ou atualizarMembro com o id). */
@@ -32,8 +31,6 @@ type Props = {
   /** Edição mostra o liga/desliga "Ativo". */
   edicao?: boolean;
 };
-
-const classeCampo = "h-11";
 
 export function FormMembro({
   acao,
@@ -101,10 +98,7 @@ export function FormMembro({
             <Campo id="posicao" rotulo="Posição" erro={errors.posicao?.message}>
               <select
                 id="posicao"
-                className={cn(
-                  "w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm",
-                  classeCampo,
-                )}
+                className={classeSelect}
                 {...register("posicao")}
               >
                 <option value="">Não definida</option>
@@ -193,52 +187,6 @@ export function FormMembro({
         </Button>
       </div>
     </form>
-  );
-}
-
-function Secao({
-  titulo,
-  dica,
-  children,
-}: {
-  titulo: string;
-  dica?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-4 rounded-xl border p-4">
-      <legend className="px-1 text-sm font-semibold">
-        {titulo}
-        {dica && <span className="ml-2 font-normal text-muted-foreground">{dica}</span>}
-      </legend>
-      {children}
-    </fieldset>
-  );
-}
-
-function Campo({
-  id,
-  rotulo,
-  dica,
-  erro,
-  children,
-}: {
-  id: string;
-  rotulo: string;
-  dica?: string;
-  erro?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{rotulo}</Label>
-      {children}
-      {erro ? (
-        <p className="text-xs text-destructive">{erro}</p>
-      ) : (
-        dica && <p className="text-xs text-muted-foreground">{dica}</p>
-      )}
-    </div>
   );
 }
 

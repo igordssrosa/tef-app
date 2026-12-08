@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/publico";
 import { createClient } from "@/lib/supabase/server";
+import { ehUuid } from "@/lib/utils";
 import { COLUNAS_PUBLICAS, type Membro, type MembroPublico } from "./tipos";
 
 /** Tag de cache do elenco: as Server Actions chamam updateTag(TAG_MEMBROS). */
@@ -63,9 +64,4 @@ export async function buscarMembroCompleto(id: string): Promise<Membro | null> {
     return null;
   }
   return data as Membro | null;
-}
-
-/** Evita mandar ao banco um id que nem é UUID (o Postgres daria erro). */
-function ehUuid(id: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }

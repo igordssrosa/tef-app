@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { Camera, Loader2, Trash2 } from "lucide-react";
+import { ImageIcon, Loader2, Trash2 } from "lucide-react";
 import { FotoMembro } from "@/components/membros/foto-membro";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,7 +98,11 @@ export function SeletorFoto({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          // Tipos exatos em vez de "image/*": no Android o celular abre só a
+          // galeria/arquivos, sem a opção de câmera. (Não há atributo HTML que
+          // proíba a câmera; "capture" faria o oposto, abriria só a câmera.)
+          // O iPhone converte fotos HEIC para JPEG sozinho ao enviar.
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
           onChange={escolherArquivo}
         />
@@ -107,8 +111,8 @@ export function SeletorFoto({
           variant="outline"
           onClick={() => inputRef.current?.click()}
         >
-          <Camera />
-          {preview ? "Trocar foto" : "Escolher foto"}
+          <ImageIcon />
+          {preview ? "Trocar foto" : "Escolher da galeria"}
         </Button>
         {preview && (
           <Button type="button" variant="ghost" size="sm" onClick={remover}>

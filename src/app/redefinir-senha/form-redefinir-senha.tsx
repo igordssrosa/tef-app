@@ -1,16 +1,28 @@
 "use client";
 
-import { useActionState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import { redefinirSenha } from "@/app/auth/actions";
+import { redefinirSenha, type EstadoForm } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mensagem } from "@/components/mensagem";
 
 export function FormRedefinirSenha() {
-  const [estado, acao, enviando] = useActionState(redefinirSenha, undefined);
+  const [estado, setEstado] = useState<EstadoForm>(undefined);
+  const [enviando, iniciar] = useTransition();
+
+  // O Next guarda a tela em segundo plano ao sair dela. Ao sair, limpa o
+  // resultado: na próxima visita aparece o formulário de novo, e não o
+  // "Senha alterada com sucesso" da vez anterior.
+  useEffect(() => () => setEstado(undefined), []);
+
+  function acao(formData: FormData) {
+    iniciar(async () => {
+      setEstado(await redefinirSenha(undefined, formData));
+    });
+  }
 
   if (estado?.ok) {
     return (

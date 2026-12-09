@@ -290,10 +290,11 @@ Cada fase termina com: funcionando no navegador, testado no celular, commit no g
 - README com prints, stack e como rodar
 
 ### Ideias para depois (fora do MVP)
+> Detalhadas em fases no **`PLANO-EVOLUCAO.md`**.
+
 - Caixa do time (entradas e saídas: campo, bola, uniforme, arbitragem)
 - Presença por jogo ("quem jogou"), sem estatística, só registro
 - Gerador de artes para Instagram (dia de jogo, resultado)
 - Cards de jogador estilo FIFA
 - Retrospectiva do ano estilo "Wrapped"
-- Súmula por áudio com IA (fala o jogo e a IA lança os gols)
 - Exportar relatórios em PDF/Excel

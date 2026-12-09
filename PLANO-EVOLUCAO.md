@@ -1,0 +1,215 @@
+# Plano de evolução: TEF Futebol Clube
+
+Continuação do `PLANO-TEF.md` (fases 0 a 7, concluídas). Aqui entram as
+"Ideias para depois" e o tema claro/escuro, divididos em fases pequenas.
+
+As regras de trabalho continuam as mesmas: **uma fase por vez**, plano aprovado antes
+de codar, migration comentada em português, RLS e `grant` em toda tabela nova,
+teste no celular e commit ao final de cada fase.
+
+---
+
+## Ordem sugerida (e por quê)
+
+| Fase | Tema | Tamanho | Depende de |
+|---|---|---|---|
+| 8 | Tema claro e escuro | pequeno | nada |
+| 9 | Presença por jogo | pequeno | nada |
+| 10 | Caixa do time | médio | nada (usa mensalidades) |
+| 11 | Exportar relatórios (PDF e Excel) | médio | 10 (para exportar o caixa) |
+| 12 | Artes para Instagram | médio | nada |
+| 13 | Card do jogador | pequeno | 9 e 12 (usa presença e o gerador de imagens) |
+| 14 | Retrospectiva do ano | médio | 9, 10 e 12 |
+
+- **Tema primeiro**: mexe no visual de tudo. Fazer antes evita refazer as telas novas.
+- **Presença cedo**: é simples e alimenta o card do jogador e a retrospectiva.
+
+---
+
+## Fase 8: Tema claro e escuro
+
+**Objetivo:** escolher entre **Claro**, **Escuro** e **Automático** (segue o celular).
+
+O que já existe: `globals.css` já tem as cores do modo escuro (`.dark`, padrão do
+shadcn). Falta o seletor e revisar o que tem cor fixa.
+
+- Seletor em três opções no bloco da conta (menu lateral e "Mais"), visível também
+  para visitante.
+- Escolha salva no aparelho (`localStorage`). Sem banco: é preferência do aparelho, não
+  da pessoa.
+- Script pequeno no `<head>` aplica o tema **antes** da página aparecer (sem "piscar"
+  branco ao abrir no escuro).
+- `theme-color` do navegador e da barra do celular acompanha o tema.
+- Revisar cores fixas: mensagens de sucesso (`text-green-800`), badges V/E/D, gráfico
+  do Recharts (cores das barras e do texto dos eixos), escudo provisório, cards do
+  financeiro.
+- Conferir contraste do azul `#1157af` sobre o fundo escuro; se ficar fraco, usar um
+  azul mais claro só no modo escuro.
+
+**Sem migration.**
+
+**Decisão em aberto:** o padrão para quem nunca escolheu é "Automático" (recomendado)
+ou "Claro"?
+
+---
+
+## Fase 9: Presença por jogo
+
+**Objetivo:** registrar **quem jogou** cada partida. É só registro, sem nota nem
+estatística de desempenho.
+
+**Migration `0011_presencas.sql`**
+- Tabela `presencas` (`jogo_id` → jogos, cascade; `membro_id` → membros;
+  `unique (jogo_id, membro_id)`).
+- Trigger: presença só em jogo `realizado` (como os gols).
+- Regra: **quem marcou gol entra na presença automaticamente** (trigger no insert de
+  `gols`). Não dá para tirar a presença de quem tem gol no jogo.
+- RLS: leitura pública, diretoria marca e desmarca.
+- `grant select ... to anon, authenticated` e `grant insert, delete ... to authenticated`.
+
+**Telas**
+- `/jogos/[id]`: aba "Quem jogou". A diretoria vê a lista do elenco ativo com caixinhas
+  (marcar todos, um toque por jogador). O visitante vê a lista de nomes.
+- Perfil `/elenco/[id]`: "Jogos disputados" (total e por temporada).
+- Contador na súmula: "14 jogaram · 3 gols".
+
+**Decisão em aberto:** hoje a regra é "estatística individual = apenas gols". Mostrar
+"jogos disputados" e "média de gols por jogo" no perfil muda essa regra. Aceita?
+
+---
+
+## Fase 10: Caixa do time
+
+**Objetivo:** controlar **entradas e saídas** além das mensalidades: campo, bola,
+uniforme, arbitragem, festa, patrocínio etc.
+
+**Migration `0012_caixa.sql`**
+- Tabela `lancamentos` (`data`, `tipo` ∈ entrada/saida, `categoria` ∈ campo, arbitragem,
+  material, uniforme, confraternizacao, patrocinio, doacao, outro; `valor > 0`,
+  `descricao`, `jogo_id` opcional, `registrado_por` gravado pelo banco como nas
+  mensalidades).
+- View `vw_caixa` (`security_invoker`): junta os lançamentos com as **mensalidades
+  pagas** (entram como entrada, categoria "mensalidade") sem duplicar dado.
+- Saldo calculado, nunca salvo (mesma ideia do resultado dos jogos).
+- RLS: **nada para visitante**; diretoria vê; admin e tesoureiro lançam, editam e apagam.
+- Comprovante (foto do recibo) opcional: bucket privado `comprovantes`, lido só pela
+  diretoria com link temporário (signed URL).
+
+**Telas**
+- `/financeiro` ganha abas: **Mensalidades** (o que já existe) e **Caixa**.
+- Caixa: saldo atual em destaque, entradas e saídas do mês, lista de lançamentos,
+  botão "+ Lançamento" (valor, tipo, categoria, data, descrição, foto opcional).
+- Gráfico do mês por categoria (para onde foi o dinheiro).
+- Card do Início (só logado) passa a mostrar o saldo do caixa.
+- No detalhe do jogo, a diretoria vê os gastos ligados àquele jogo (campo, juiz).
+
+**Decisões em aberto:**
+- Começar o caixa com um **saldo inicial** (valor que já existe hoje)?
+- O comprovante com foto entra nesta fase ou fica para depois?
+
+---
+
+## Fase 11: Exportar relatórios (PDF e Excel)
+
+**Objetivo:** baixar relatórios para mandar no grupo ou guardar.
+
+| Relatório | PDF | Excel | Quem pode |
+|---|---|---|---|
+| Mensalidades do mês (quem pagou, quem deve) | ✅ | ✅ | diretoria |
+| Caixa do mês ou do ano (entradas, saídas, saldo) | ✅ | ✅ | diretoria |
+| Jogos e resultados da temporada | ✅ | ✅ | todos |
+| Artilharia da temporada | ✅ | ✅ | todos |
+
+- Gerados **no servidor** por Route Handlers (`/relatorios/...`). Os privados conferem a
+  sessão e leem com o RLS, como as telas.
+- Excel: biblioteca `exceljs` (colunas com formato de moeda e data).
+- PDF: `@react-pdf/renderer` (layout em componentes, com o escudo e as cores do TEF).
+- Botão "Baixar" em cada tela (Financeiro, Caixa, Jogos, Estatísticas), respeitando os
+  filtros que estão na tela.
+- No celular: "Compartilhar" (manda o arquivo direto para o WhatsApp) quando o aparelho
+  permitir.
+
+**Sem migration.**
+
+---
+
+## Fase 12: Artes para Instagram
+
+**Objetivo:** gerar imagens prontas para postar, com a cara do TEF.
+
+**Modelos**
+- **Dia de jogo**: adversário, data, hora, local, competição/fase, escudos dos dois times.
+- **Resultado**: placar, autores dos gols, competição; pênaltis quando houver.
+- **Artilharia**: top 5 da temporada ou da competição.
+- **Campanha da competição**: V/E/D, gols, colocação.
+
+**Como**
+- Mesma técnica do ícone do app (`ImageResponse` do Next): a arte é montada no servidor
+  com os dados do banco. Sem editor de imagem.
+- Dois formatos: **post** 1080×1350 e **story** 1080×1920.
+- Fonte e cores do TEF; escudo do adversário quando houver (upload do escudo do
+  adversário entra aqui: bucket `escudos`, liberado para a diretoria).
+- Tela de prévia com "Baixar" e "Compartilhar" (abre o Instagram e o WhatsApp no celular).
+- Botões nos lugares naturais: detalhe do jogo ("Gerar arte"), estatísticas,
+  competição.
+- Só dados públicos: qualquer um poderia gerar, mas o botão aparece só para a diretoria.
+
+**Sem migration** (só a policy de upload do escudo do adversário).
+
+**Decisão em aberto:** quer enviar uma **foto de fundo** (ex.: foto do time) para as
+artes, ou fica só com o fundo nas cores do clube?
+
+---
+
+## Fase 13: Card do jogador
+
+**Objetivo:** um card colecionável por jogador, para o perfil e para compartilhar.
+
+- Visual **próprio do TEF**, inspirado nas cartas de jogador dos games de futebol,
+  **sem** usar nome, logo ou layout de marca registrada (ex.: FIFA/EA). Precisa ser
+  original.
+- Mostra: foto, apelido, número, posição, escudo, temporada e números reais: **gols,
+  jogos, média de gols, títulos** (competições com colocação "Campeão" em que jogou).
+- **Sem notas inventadas** (ritmo, chute, passe): o app não mede isso, e nota inventada
+  gera discussão no grupo. A "nota" do card pode ser gols ou jogos.
+- Destaque visual por conquista (ex.: borda dourada para o artilheiro da temporada).
+- Gerado com o mesmo motor da Fase 12 (imagem para baixar e compartilhar) e mostrado no
+  perfil `/elenco/[id]`.
+
+**Sem migration.**
+
+---
+
+## Fase 14: Retrospectiva do ano
+
+**Objetivo:** um resumo da temporada em telas que passam como stories, para encerrar o
+ano.
+
+**Telas (exemplos)**
+1. "2026 do TEF": jogos, vitórias, empates, derrotas, aproveitamento.
+2. Gols marcados e sofridos; maior goleada.
+3. Artilheiro do ano e o top 3.
+4. Mais presente (Fase 9) e o jogador que mais marcou contra um mesmo adversário.
+5. Mês mais forte e maior sequência invicta.
+6. Competições do ano e colocações.
+7. **Só para a diretoria:** quanto entrou e saiu no caixa e a adimplência das
+   mensalidades.
+
+**Como**
+- Rota pública `/retrospectiva/2026` (sem a parte do caixa para visitante).
+- Telas em sequência com toque para avançar (estilo stories), pensadas para o celular.
+- Cada tela pode virar imagem para compartilhar (motor da Fase 12).
+- Prévia bonita no WhatsApp (Open Graph) ao mandar o link no grupo.
+- Nome próprio ("Retrospectiva TEF"), sem usar marca de terceiros (ex.: "Wrapped").
+- Contas puras em `lib/estatisticas`, como as atuais; sem tabela nova.
+
+**Sem migration.**
+
+---
+
+## Fora deste plano (anotado para depois)
+
+- Notificações no celular (lembrete do jogo, mensalidade atrasada).
+- Confirmação de presença **antes** do jogo ("vou / não vou").
+- Página pública de cada adversário com o histórico de confrontos.
+- Modo offline para a súmula (campo sem sinal).

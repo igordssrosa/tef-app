@@ -103,8 +103,8 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
         </div>
 
         {competicao.colocacao_final && (
-          <p className="flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-            <Medal className="size-5 text-amber-500" />
+          <p className="flex items-center gap-2 rounded-xl bg-destaque/15 p-3 text-sm font-semibold">
+            <Medal className="size-5 text-destaque" />
             {competicao.colocacao_final}
           </p>
         )}

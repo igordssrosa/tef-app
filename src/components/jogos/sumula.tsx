@@ -192,14 +192,14 @@ function AvisoGols({ golsPro, faltam }: { golsPro: number; faltam: number }) {
   }
   if (faltam > 0) {
     return (
-      <p className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+      <p className="flex items-start gap-2 rounded-lg bg-aviso/10 p-3 text-sm text-aviso">
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
         {faltam === 1 ? "Falta 1 gol sem autor." : `Faltam ${faltam} gols sem autor.`}
       </p>
     );
   }
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-green-600/10 p-3 text-sm text-green-800">
+    <p className="flex items-start gap-2 rounded-lg bg-sucesso/10 p-3 text-sm text-sucesso">
       <CircleCheck className="mt-0.5 size-4 shrink-0" />
       Todos os gols do TEF têm autor.
     </p>

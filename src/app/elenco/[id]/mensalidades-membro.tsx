@@ -44,7 +44,7 @@ export async function MensalidadesMembro({ id, ehJogador }: { id: string; ehJoga
               <span className="text-muted-foreground">ainda não gerada</span>
             )}
             {devendo.length > 0 && (
-              <span className="font-medium text-red-700">
+              <span className="font-medium text-destructive">
                 · deve {formatarReais(totalDevendo)} ({devendo.length}{" "}
                 {devendo.length === 1 ? "mês" : "meses"})
               </span>

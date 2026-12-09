@@ -6,13 +6,14 @@ import { ROTULO_RESULTADO, type Resultado } from "@/lib/jogos/tipos";
 
 /*
  * Mesmas cores dos quadradinhos V/E/D (BadgeResultado): verde, cinza e
- * vermelho. O cinza do empate é o "meio neutro" entre vitória e derrota.
+ * vermelho, lidas das variáveis do tema (mudam no modo escuro).
+ * O cinza do empate é o "meio neutro" entre vitória e derrota.
  * Cor nunca é a única pista: legenda com texto e tooltip com os números.
  */
 const CORES: Record<Resultado, string> = {
-  V: "#16a34a",
-  E: "#a1a1aa",
-  D: "#dc2626",
+  V: "var(--vitoria)",
+  E: "var(--empate)",
+  D: "var(--derrota)",
 };
 const ORDEM: Resultado[] = ["V", "E", "D"];
 

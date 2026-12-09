@@ -2,9 +2,9 @@ import { ROTULO_RESULTADO, type Resultado } from "@/lib/jogos/tipos";
 import { cn } from "@/lib/utils";
 
 const CORES: Record<Resultado, string> = {
-  V: "bg-green-600 text-white",
-  E: "bg-zinc-400 text-white",
-  D: "bg-red-600 text-white",
+  V: "bg-vitoria text-vitoria-foreground",
+  E: "bg-empate text-empate-foreground",
+  D: "bg-derrota text-derrota-foreground",
 };
 
 /** Quadradinho colorido V / E / D. */

@@ -39,6 +39,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-vitoria: var(--vitoria);
+  --color-vitoria-foreground: var(--vitoria-foreground);
+  --color-empate: var(--empate);
+  --color-empate-foreground: var(--empate-foreground);
+  --color-derrota: var(--derrota);
+  --color-derrota-foreground: var(--derrota-foreground);
+  --color-sucesso: var(--sucesso);
+  --color-aviso: var(--aviso);
+  --color-destaque: var(--destaque);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -50,6 +59,7 @@
 
 /* Cores do TEF: azul #1157af, branco e preto-azulado #111b1e */
 :root {
+  color-scheme: light;
   --background: oklch(1 0 0);
   --foreground: #111b1e;
   --card: oklch(1 0 0);
@@ -82,40 +92,72 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgb(255 255 255 / 12%);
   --sidebar-ring: #1157af;
+
+  /*
+   * Cores com significado. Use estas (text-vitoria, bg-aviso/10...) em vez
+   * de cores fixas do Tailwind: cada uma tem uma versão para o modo escuro.
+   * V/E/D: badges, gráfico e números da campanha usam as mesmas.
+   */
+  --vitoria: #15803d;
+  --vitoria-foreground: #ffffff;
+  --empate: #71717a;
+  --empate-foreground: #ffffff;
+  --derrota: #dc2626;
+  --derrota-foreground: #ffffff;
+  --sucesso: #166534;
+  --aviso: #92400e;
+  --destaque: #f59e0b;
 }
 
+/*
+ * Modo escuro: fundo puxado do preto-azulado do TEF (em vez de cinza).
+ * O azul #1157af some sobre fundo escuro, então aqui o "primary" é um
+ * azul mais claro com texto escuro por cima (contraste ~6.5:1).
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #0b1215;
+  --foreground: #e8eef2;
+  --card: #131e22;
+  --card-foreground: #e8eef2;
+  --popover: #131e22;
+  --popover-foreground: #e8eef2;
+  --primary: #5b9be6;
+  --primary-foreground: #0b1215;
+  --secondary: #1a2a33;
+  --secondary-foreground: #e8eef2;
+  --muted: #17232a;
+  --muted-foreground: #93a3ad;
+  --accent: #1a2a33;
+  --accent-foreground: #e8eef2;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #5b9be6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #111b1e;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #1157af;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 10%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-ring: #5b9be6;
+
+  /* Cores com significado (versão para fundo escuro: mais claras) */
+  --vitoria: #4ade80;
+  --vitoria-foreground: #0b1215;
+  --empate: #a1a1aa;
+  --empate-foreground: #0b1215;
+  --derrota: #f87171;
+  --derrota-foreground: #0b1215;
+  --sucesso: #4ade80;
+  --aviso: #fbbf24;
+  --destaque: #fbbf24;
 }
 
 @layer base {

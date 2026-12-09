@@ -2,9 +2,9 @@ import { ROTULO_SITUACAO, type Situacao } from "@/lib/financeiro/tipos";
 import { cn } from "@/lib/utils";
 
 const CORES: Record<Situacao, string> = {
-  pago: "bg-green-600/15 text-green-800",
-  pendente: "bg-amber-500/15 text-amber-900",
-  atrasado: "bg-red-600/15 text-red-700",
+  pago: "bg-sucesso/15 text-sucesso",
+  pendente: "bg-aviso/15 text-aviso",
+  atrasado: "bg-destructive/15 text-destructive",
   isento: "bg-muted text-muted-foreground",
 };
 

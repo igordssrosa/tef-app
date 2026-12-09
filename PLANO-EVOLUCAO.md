@@ -48,8 +48,10 @@ shadcn). Falta o seletor e revisar o que tem cor fixa.
 
 **Sem migration.**
 
-**Decisão em aberto:** o padrão para quem nunca escolheu é "Automático" (recomendado)
-ou "Claro"?
+**Concluída.** Padrão para quem nunca escolheu: **Automático**. Cores com significado
+ficam em variáveis do `globals.css` (`--vitoria`, `--empate`, `--derrota`, `--sucesso`,
+`--aviso`, `--destaque`), cada uma com versão clara e escura: usar `text-vitoria`,
+`bg-aviso/10` etc. em vez de cores fixas do Tailwind. Lógica em `lib/tema.ts`.
 
 ---
 

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { ITENS_PRINCIPAIS, ITENS_SECUNDARIOS, estaAtivo, type ItemNav } from "./itens";
 import { BlocoConta, ItensPrivados, LinkAreaDiretoria } from "./itens-sessao";
+import { SeletorTema } from "./seletor-tema";
 
 /** Barra de navegação inferior (só no celular, abaixo de md). */
 export function NavInferior() {
@@ -108,7 +109,8 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
                   <ItensPrivados renderItem={renderItemMais} />
                 </Suspense>
               </div>
-              <div className="border-t px-2 py-3">
+              <div className="flex flex-col gap-3 border-t px-2 py-3">
+                <SeletorTema />
                 <Suspense fallback={<LinkAreaDiretoria aoNavegar={fechar} />}>
                   <BlocoConta aoNavegar={fechar} />
                 </Suspense>

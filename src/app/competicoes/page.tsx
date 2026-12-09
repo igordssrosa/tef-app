@@ -64,7 +64,7 @@ export default async function PaginaCompeticoes() {
                       <BadgeStatusCompeticao status={c.status} />
                       {c.colocacao_final && (
                         <span className="flex items-center gap-1 text-xs font-medium">
-                          <Medal className="size-3.5 text-amber-500" />
+                          <Medal className="size-3.5 text-destaque" />
                           {c.colocacao_final}
                         </span>
                       )}

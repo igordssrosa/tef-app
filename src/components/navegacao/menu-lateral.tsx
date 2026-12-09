@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { Escudo, NomeClube } from "@/components/escudo";
 import { ITENS_PRINCIPAIS, ITENS_SECUNDARIOS, estaAtivo, type ItemNav } from "./itens";
 import { BlocoConta, ItensPrivados, LinkAreaDiretoria } from "./itens-sessao";
+import { SeletorTema } from "./seletor-tema";
 
 /** Menu lateral fixo (só no desktop, a partir de md). */
 export function MenuLateral() {
@@ -67,7 +68,11 @@ function MenuLateralBase({ pathname }: { pathname: string }) {
         </Suspense>
       </nav>
 
-      <div className="border-t border-sidebar-border px-3 py-3">
+      <div className="flex flex-col gap-3 border-t border-sidebar-border px-3 py-3">
+        <SeletorTema
+          className="px-0"
+          classeAtivo="bg-sidebar-primary text-sidebar-primary-foreground"
+        />
         <Suspense fallback={<LinkAreaDiretoria />}>
           <BlocoConta />
         </Suspense>

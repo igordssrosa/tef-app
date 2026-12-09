@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSessao } from "@/lib/sessao";
@@ -8,6 +8,7 @@ import { ClubeProvider } from "@/components/clube-provider";
 import { lerClube } from "@/lib/clube/dados";
 import { MenuLateral } from "@/components/navegacao/menu-lateral";
 import { NavInferior } from "@/components/navegacao/nav-inferior";
+import { SCRIPT_TEMA } from "@/lib/tema";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,9 +32,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "TEF FC", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#1157af",
-};
+// Sem `viewport.themeColor`: a cor da barra do celular depende do tema
+// escolhido no aparelho, então quem cria a meta theme-color é o SCRIPT_TEMA.
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Começa a buscar a sessão sem esperar: quem precisa dela usa
@@ -46,7 +46,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // O script do tema muda a classe/estilo do <html> antes do React
+      // carregar: avisa o React que essa diferença é esperada.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Aplica claro/escuro antes da primeira pintura (sem "piscar"). */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-full">
         <ClubeProvider clube={clube}>
           <SessaoProvider sessao={sessao}>

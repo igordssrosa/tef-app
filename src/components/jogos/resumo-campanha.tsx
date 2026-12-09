@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 export function ResumoCampanha({ campanha }: { campanha: Campanha }) {
   const itens: { rotulo: string; valor: string | number; cor?: string }[] = [
     { rotulo: "Jogos", valor: campanha.jogos },
-    { rotulo: "Vitórias", valor: campanha.v, cor: "text-green-700" },
-    { rotulo: "Empates", valor: campanha.e, cor: "text-zinc-500" },
-    { rotulo: "Derrotas", valor: campanha.d, cor: "text-red-700" },
+    { rotulo: "Vitórias", valor: campanha.v, cor: "text-vitoria" },
+    { rotulo: "Empates", valor: campanha.e, cor: "text-empate" },
+    { rotulo: "Derrotas", valor: campanha.d, cor: "text-derrota" },
     { rotulo: "Gols pró", valor: campanha.gp },
     { rotulo: "Gols contra", valor: campanha.gc },
     {

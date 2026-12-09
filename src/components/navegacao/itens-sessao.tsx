@@ -45,7 +45,7 @@ export function BlocoConta({
       <Link
         href="/redefinir-senha"
         onClick={aoNavegar}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-black/5 dark:hover:bg-white/10"
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-current/10"
       >
         <KeyRound className="size-4" />
         Trocar senha
@@ -53,7 +53,7 @@ export function BlocoConta({
       <form action={sair}>
         <button
           type="submit"
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-black/5 dark:hover:bg-white/10"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-current/10"
         >
           <LogOut className="size-4" />
           Sair

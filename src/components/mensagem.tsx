@@ -17,7 +17,7 @@ export function Mensagem({ erro, ok }: { erro?: string; ok?: string }) {
     return (
       <p
         role="status"
-        className="flex items-start gap-2 rounded-lg bg-green-600/10 p-3 text-sm text-green-800"
+        className="flex items-start gap-2 rounded-lg bg-sucesso/10 p-3 text-sm text-sucesso"
       >
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
         {ok}

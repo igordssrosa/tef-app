@@ -136,12 +136,12 @@ export function PainelEstatisticas({ linhas, artilharia, jogos, competicoes }: P
             <div className="grid gap-2 sm:grid-cols-2">
               <CartaoGoleada
                 titulo="Maior goleada aplicada"
-                icone={<TrendingUp className="size-4 text-green-700" />}
+                icone={<TrendingUp className="size-4 text-vitoria" />}
                 jogo={aplicada}
               />
               <CartaoGoleada
                 titulo="Maior goleada sofrida"
-                icone={<TrendingDown className="size-4 text-red-700" />}
+                icone={<TrendingDown className="size-4 text-derrota" />}
                 jogo={sofrida}
               />
               <CartaoSequencia
@@ -151,7 +151,7 @@ export function PainelEstatisticas({ linhas, artilharia, jogos, competicoes }: P
               />
               <CartaoSequencia
                 titulo="Invencibilidade atual"
-                icone={<Flame className="size-4 text-amber-500" />}
+                icone={<Flame className="size-4 text-destaque" />}
                 sequencia={invicta.atual}
               />
             </div>
@@ -279,9 +279,9 @@ function TabelaRetrospecto({ linhas }: { linhas: Retrospecto[] }) {
             <tr key={r.adversario_id} className="text-center tabular-nums">
               <td className="max-w-40 truncate p-2 pl-3 text-left font-medium">{r.adversario_nome}</td>
               <td className="p-2">{r.jogos}</td>
-              <td className="p-2 text-green-700">{r.v}</td>
+              <td className="p-2 text-vitoria">{r.v}</td>
               <td className="p-2 text-muted-foreground">{r.e}</td>
-              <td className="p-2 text-red-700">{r.d}</td>
+              <td className="p-2 text-derrota">{r.d}</td>
               <td className="p-2">{r.gp}</td>
               <td className="p-2 pr-3">{r.gc}</td>
             </tr>

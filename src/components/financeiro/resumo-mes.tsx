@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 export function ResumoMes({ totais, className }: { totais: TotaisMes; className?: string }) {
   return (
     <dl className={cn("grid grid-cols-3 gap-2", className)}>
-      <Numero rotulo="Arrecadado" valor={formatarReais(totais.arrecadado)} cor="text-green-700" />
+      <Numero rotulo="Arrecadado" valor={formatarReais(totais.arrecadado)} cor="text-sucesso" />
       <Numero
         rotulo={totais.atrasados > 0 ? `Em aberto (${totais.atrasados} atrasado${totais.atrasados === 1 ? "" : "s"})` : "Em aberto"}
         valor={formatarReais(totais.emAberto)}
-        cor={totais.emAberto > 0 ? "text-red-700" : undefined}
+        cor={totais.emAberto > 0 ? "text-destructive" : undefined}
       />
       <Numero rotulo="Pagaram" valor={`${totais.pagos} de ${totais.cobrados}`} />
     </dl>

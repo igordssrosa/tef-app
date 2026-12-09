@@ -275,7 +275,7 @@ async function ObservacoesInternas({ id }: { id: string }) {
   const jogo = await buscarJogoCompleto(id);
   if (!jogo?.observacoes_internas) return null;
   return (
-    <section className="flex flex-col gap-1 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+    <section className="flex flex-col gap-1 rounded-xl border border-aviso/30 bg-aviso/10 p-4 text-sm">
       <h2 className="flex items-center gap-1.5 font-semibold">
         <Lock className="size-3.5" />
         Observações internas

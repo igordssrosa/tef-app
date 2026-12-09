@@ -69,6 +69,9 @@ console.log(`\nSupabase: dados privados (como visitante)\n`);
 
 await leituraBloqueada("mensalidades", "/rest/v1/mensalidades?select=*");
 await leituraBloqueada("vw_mensalidades_status", "/rest/v1/vw_mensalidades_status?select=*");
+await leituraBloqueada("lancamentos (caixa)", "/rest/v1/lancamentos?select=*");
+await leituraBloqueada("vw_caixa", "/rest/v1/vw_caixa?select=*");
+await leituraBloqueada("vw_caixa_saldo", "/rest/v1/vw_caixa_saldo?select=*");
 await leituraBloqueada("perfis (papéis da diretoria)", "/rest/v1/perfis?select=*");
 await leituraBloqueada("membros (tabela com dados pessoais)", "/rest/v1/membros?select=*");
 await leituraBloqueada("membros.telefone", "/rest/v1/membros?select=telefone");
@@ -111,6 +114,15 @@ await escritaBloqueada("apagar gols", `/rest/v1/gols?id=neq.${ID_FALSO}`, "DELET
 await escritaBloqueada("marcar presença", "/rest/v1/presencas", "POST", { jogo_id: ID_FALSO, membro_id: ID_FALSO });
 await escritaBloqueada("apagar presenças", `/rest/v1/presencas?jogo_id=neq.${ID_FALSO}`, "DELETE");
 await escritaBloqueada("alterar mensalidades", `/rest/v1/mensalidades?id=neq.${ID_FALSO}`, "PATCH", { status: "pago" });
+await escritaBloqueada("apagar mensalidades", `/rest/v1/mensalidades?id=neq.${ID_FALSO}`, "DELETE");
+await escritaBloqueada("lançar no caixa", "/rest/v1/lancamentos", "POST", {
+  data: "2000-01-01",
+  tipo: "entrada",
+  categoria: "outro",
+  valor: 1,
+  descricao: "TESTE-SEGURANCA",
+});
+await escritaBloqueada("apagar lançamentos do caixa", `/rest/v1/lancamentos?id=neq.${ID_FALSO}`, "DELETE");
 await escritaBloqueada("alterar configuracoes", "/rest/v1/configuracoes?chave=eq.nome_time", "PATCH", { valor: "TESTE" });
 await escritaBloqueada("virar admin (criar perfil)", "/rest/v1/perfis", "POST", { id: ID_FALSO, papel: "admin" });
 
@@ -120,7 +132,7 @@ await escritaBloqueada("virar admin (criar perfil)", "/rest/v1/perfis", "POST", 
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
     "base64",
   );
-  for (const bucket of ["escudos", "fotos-membros"]) {
+  for (const bucket of ["escudos", "fotos-membros", "comprovantes"]) {
     const resposta = await fetch(`${SUPABASE}/storage/v1/object/${bucket}/teste-seguranca-${Date.now()}.png`, {
       method: "POST",
       headers: { ...cabecalhos, "Content-Type": "image/png" },
@@ -128,6 +140,16 @@ await escritaBloqueada("virar admin (criar perfil)", "/rest/v1/perfis", "POST", 
     });
     relatar(resposta.status >= 400, `enviar arquivo para o bucket ${bucket}`, `HTTP ${resposta.status}`);
   }
+}
+
+{
+  // Comprovantes: bucket privado. Visitante não pode listar os arquivos.
+  const { status, corpo } = await api("/storage/v1/object/list/comprovantes", {
+    method: "POST",
+    body: JSON.stringify({ prefix: "", limit: 10 }),
+  });
+  const vazio = Array.isArray(corpo) && corpo.length === 0;
+  relatar(status >= 400 || vazio, "listar comprovantes do caixa", `HTTP ${status}${vazio ? ", vazio" : ""}`);
 }
 
 {

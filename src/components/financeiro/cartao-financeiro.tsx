@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ChevronRight, Wallet } from "lucide-react";
+import { ChevronRight, Landmark, Wallet } from "lucide-react";
 import { listarMensalidadesDoMes } from "@/lib/financeiro/dados";
-import { mesAtual, rotuloMes, somarMes, visivelNoFinanceiro } from "@/lib/financeiro/tipos";
+import { lerSaldo } from "@/lib/caixa/dados";
+import { formatarReais, mesAtual, rotuloMes, somarMes, visivelNoFinanceiro } from "@/lib/financeiro/tipos";
+import { cn } from "@/lib/utils";
 import { ResumoMes } from "./resumo-mes";
 
 /**
@@ -10,7 +12,11 @@ import { ResumoMes } from "./resumo-mes";
  */
 export async function CartaoFinanceiro() {
   const mes = mesAtual();
-  const itens = (await listarMensalidadesDoMes(mes).catch(() => [])).filter(visivelNoFinanceiro);
+  const [mensalidades, saldo] = await Promise.all([
+    listarMensalidadesDoMes(mes).catch(() => []),
+    lerSaldo(),
+  ]);
+  const itens = mensalidades.filter(visivelNoFinanceiro);
   const totais = somarMes(itens);
 
   return (
@@ -42,6 +48,19 @@ export async function CartaoFinanceiro() {
             </p>
           )}
         </>
+      )}
+      {saldo && (
+        <Link
+          href="/financeiro?aba=caixa"
+          className="flex items-center gap-2 rounded-xl border bg-card p-3 text-sm transition-colors hover:bg-muted/50"
+        >
+          <Landmark className="size-4 text-muted-foreground" />
+          <span className="flex-1">Saldo do caixa</span>
+          <span className={cn("font-bold tabular-nums", saldo.saldo < 0 && "text-destructive")}>
+            {formatarReais(saldo.saldo)}
+          </span>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </Link>
       )}
     </section>
   );

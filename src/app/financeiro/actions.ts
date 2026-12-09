@@ -70,3 +70,23 @@ export async function alterarMensalidade(
 
   refresh();
 }
+
+/**
+ * Apaga uma mensalidade (ex.: gerada por engano ou de um jogador de
+ * teste). Sem mensalidades, o membro pode ser excluído do elenco
+ * (se também não tiver gols nem jogos).
+ */
+export async function excluirMensalidade(id: string): Promise<{ erro: string } | undefined> {
+  await exigirSessao(PODE_EDITAR);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: "Mensalidade inválida." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("mensalidades").delete().eq("id", id).select("id");
+  if (error || !data?.length) {
+    console.error("[financeiro] erro ao excluir:", error?.code, error?.message);
+    refresh();
+    return { erro: error ? mensagemErro(error) : "Mensalidade não encontrada." };
+  }
+
+  refresh();
+}

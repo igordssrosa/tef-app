@@ -40,6 +40,9 @@ import { Presenca } from "@/components/jogos/presenca";
 import { FotoMembro } from "@/components/membros/foto-membro";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { listarPresencasDoJogo } from "@/lib/presencas/dados";
+import { listarLancamentosDoJogo } from "@/lib/caixa/dados";
+import { formatarReais } from "@/lib/financeiro/tipos";
+import { ConteudoLancamento } from "@/components/financeiro/caixa";
 
 export async function generateMetadata({
   params,
@@ -172,6 +175,13 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
       <SoDiretoria>
         <Suspense>
           <ObservacoesInternas id={jogo.id} />
+        </Suspense>
+      </SoDiretoria>
+
+      {/* Dinheiro do jogo (campo, juiz...): só a diretoria; o banco só entrega para ela. */}
+      <SoDiretoria>
+        <Suspense>
+          <CaixaDoJogo jogoId={jogo.id} />
         </Suspense>
       </SoDiretoria>
 
@@ -363,6 +373,38 @@ async function ObservacoesInternas({ id }: { id: string }) {
         Observações internas
       </h2>
       <p className="whitespace-pre-line">{jogo.observacoes_internas}</p>
+    </section>
+  );
+}
+
+async function CaixaDoJogo({ jogoId }: { jogoId: string }) {
+  const lancamentos = await listarLancamentosDoJogo(jogoId);
+  if (lancamentos.length === 0) return null;
+  const saldo = lancamentos.reduce((t, l) => t + (l.tipo === "entrada" ? l.valor : -l.valor), 0);
+  return (
+    <section className="flex flex-col gap-2 rounded-xl border p-4">
+      <h2 className="flex items-center justify-between gap-2 font-semibold">
+        <span className="flex items-center gap-1.5">
+          <Lock className="size-3.5" />
+          Caixa do jogo
+        </span>
+        <span className={saldo < 0 ? "text-destructive tabular-nums" : "text-sucesso tabular-nums"}>
+          {formatarReais(Math.round(saldo * 100) / 100)}
+        </span>
+      </h2>
+      <ul className="flex flex-col divide-y">
+        {lancamentos.map((l) => (
+          <li key={l.id} className="flex items-center gap-3 py-2">
+            <ConteudoLancamento l={l} />
+          </li>
+        ))}
+      </ul>
+      <Link
+        href={`/financeiro?mes=${lancamentos[0].data.slice(0, 7)}&aba=caixa`}
+        className="text-sm text-primary hover:underline"
+      >
+        Abrir no caixa
+      </Link>
     </section>
   );
 }

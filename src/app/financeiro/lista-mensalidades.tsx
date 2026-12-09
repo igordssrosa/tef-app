@@ -2,8 +2,8 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { Banknote, Ellipsis, History, QrCode, RotateCcw, Wallet } from "lucide-react";
-import { alterarMensalidade } from "@/app/financeiro/actions";
+import { Banknote, Ellipsis, History, QrCode, RotateCcw, Trash2, Wallet } from "lucide-react";
+import { alterarMensalidade, excluirMensalidade } from "@/app/financeiro/actions";
 import {
   ROTULO_FORMA,
   alteracaoSchema,
@@ -48,6 +48,9 @@ const ICONE_FORMA: Record<FormaPagamento, typeof QrCode> = {
   outro: Wallet,
 };
 
+/** Alterar o status ou apagar a mensalidade. */
+type Acao = Alteracao | { acao: "excluir"; id: string };
+
 const devendo = (m: Mensalidade) => m.situacao === "pendente" || m.situacao === "atrasado";
 
 /** Aplica a mudança na tela antes de o servidor responder. */
@@ -83,8 +86,10 @@ export function ListaMensalidades({
   mes: string;
   podeEditar: boolean;
 }) {
-  const [naTela, aplicar] = useOptimistic(itens, (atual: Mensalidade[], a: Alteracao) =>
-    atual.map((m) => (m.id === a.id ? aplicarAlteracao(m, a) : m)),
+  const [naTela, aplicar] = useOptimistic(itens, (atual: Mensalidade[], a: Acao) =>
+    a.acao === "excluir"
+      ? atual.filter((m) => m.id !== a.id)
+      : atual.map((m) => (m.id === a.id ? aplicarAlteracao(m, a) : m)),
   );
   const [, iniciar] = useTransition();
   const [erro, setErro] = useState<string>();
@@ -97,13 +102,13 @@ export function ListaMensalidades({
     filtro === "todos" ? true : filtro === "devendo" ? devendo(m) : m.situacao === filtro,
   );
 
-  function alterar(a: Alteracao) {
+  function alterar(a: Acao) {
     setAbertaId(null);
     setErro(undefined);
     iniciar(async () => {
       aplicar(a);
       try {
-        const r = await alterarMensalidade(a);
+        const r = a.acao === "excluir" ? await excluirMensalidade(a.id) : await alterarMensalidade(a);
         if (r?.erro) setErro(r.erro);
       } catch (e) {
         // Redirecionamento (ex.: sessão expirou → /login) é do Next: deixa passar.
@@ -225,10 +230,11 @@ function Detalhe({
 }: {
   m: Mensalidade;
   mes: string;
-  onAlterar: (a: Alteracao) => void;
+  onAlterar: (a: Acao) => void;
 }) {
   const nome = nomeExibicao(m);
   const [data, setData] = useState(hojeNoBrasil());
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   const [erro, setErro] = useState<string>();
 
   function pagar(forma: FormaPagamento) {
@@ -300,6 +306,37 @@ function Detalhe({
             Voltar para pendente
           </Button>
         </>
+      )}
+
+      {/* Excluir pede um segundo toque (apaga de vez, não dá para desfazer). */}
+      {confirmarExclusao ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
+          <p className="text-sm">
+            Apagar a mensalidade de {nome} de {rotuloMes(mes)}?
+            {m.status === "pago" && " O pagamento sai do caixa."}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" className={classeCampo} onClick={() => setConfirmarExclusao(false)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              className={classeCampo}
+              onClick={() => onAlterar({ acao: "excluir", id: m.id })}
+            >
+              Apagar
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          variant="ghost"
+          className={cn(classeCampo, "text-destructive")}
+          onClick={() => setConfirmarExclusao(true)}
+        >
+          <Trash2 />
+          Excluir mensalidade
+        </Button>
       )}
 
       <Link

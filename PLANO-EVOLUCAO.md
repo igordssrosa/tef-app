@@ -88,7 +88,7 @@ usa abas "Súmula" e "Quem jogou" na página do jogo.
 **Objetivo:** controlar **entradas e saídas** além das mensalidades: campo, bola,
 uniforme, arbitragem, festa, patrocínio etc.
 
-**Migration `0012_caixa.sql`**
+**Migration `0014_caixa.sql`**
 - Tabela `lancamentos` (`data`, `tipo` ∈ entrada/saida, `categoria` ∈ campo, arbitragem,
   material, uniforme, confraternizacao, patrocinio, doacao, outro; `valor > 0`,
   `descricao`, `jogo_id` opcional, `registrado_por` gravado pelo banco como nas
@@ -108,9 +108,12 @@ uniforme, arbitragem, festa, patrocínio etc.
 - Card do Início (só logado) passa a mostrar o saldo do caixa.
 - No detalhe do jogo, a diretoria vê os gastos ligados àquele jogo (campo, juiz).
 
-**Decisões em aberto:**
-- Começar o caixa com um **saldo inicial** (valor que já existe hoje)?
-- O comprovante com foto entra nesta fase ou fica para depois?
+**Concluída.** Migration `0014_caixa.sql` (a 0012 e a 0013 foram usadas na Fase 9).
+Decisões: **sem saldo inicial** (o caixa começa do zero); **comprovante com foto entrou**
+(bucket privado, foto reduzida no celular, link temporário de 1 hora). O "gráfico" por
+categoria virou barras em CSS ("Para onde foi o dinheiro"). A aba fica no endereço
+(`/financeiro?mes=2026-12&aba=caixa`). Também entrou **excluir mensalidade** (admin e
+tesoureiro), para apagar cobranças por engano ou de jogador de teste.
 
 ---
 

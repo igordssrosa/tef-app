@@ -8,6 +8,8 @@ import { Escudo } from "@/components/escudo";
 import { CartaoJogo } from "@/components/jogos/cartao-jogo";
 import { ResumoCampanha } from "@/components/jogos/resumo-campanha";
 import { ListaArtilharia } from "@/components/estatisticas/lista-artilharia";
+import { SoDiretoria } from "@/components/so-diretoria";
+import { CartaoFinanceiro } from "@/components/financeiro/cartao-financeiro";
 
 export const metadata: Metadata = {
   description: "Jogos, resultados, elenco e estatísticas do TEF Futebol Clube.",
@@ -42,6 +44,11 @@ export default async function Inicio() {
       </section>
 
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
+        {/* Só a diretoria logada vê (lido na hora, fora do cache público). */}
+        <SoDiretoria>
+          <CartaoFinanceiro />
+        </SoDiretoria>
+
         {!proximo && !ultimo && (
           <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
             Nenhum jogo cadastrado ainda.

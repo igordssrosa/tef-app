@@ -15,6 +15,7 @@ import { Carregando } from "@/components/carregando";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DadosPessoais } from "./dados-pessoais";
+import { MensalidadesMembro } from "./mensalidades-membro";
 import { listarGolsDoMembro } from "@/lib/gols/dados";
 import { detalheGol, ordenarGols } from "@/lib/gols/tipos";
 import { ROTULO_TIPO_JOGO, textoConfronto } from "@/lib/jogos/tipos";
@@ -121,6 +122,7 @@ async function Perfil({ params }: Pick<PageProps<"/elenco/[id]">, "params">) {
       {/* Só a diretoria logada vê (e o banco só entrega para ela). */}
       <SoDiretoria>
         <DadosPessoais id={membro.id} />
+        <MensalidadesMembro id={membro.id} ehJogador={membro.eh_jogador} />
       </SoDiretoria>
 
       <Suspense fallback={<Carregando />}>

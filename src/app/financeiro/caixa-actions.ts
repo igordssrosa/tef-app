@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { z } from "zod";
 import { exigirSessao, type Papel } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
 import { BUCKET_COMPROVANTES } from "@/lib/caixa/dados";
@@ -22,6 +23,7 @@ export type ResultadoCaixa = { erro: string } | undefined;
 
 function mensagemErro(codigo: string | undefined) {
   if (codigo === "42501") return "Só admin ou tesoureiro pode alterar o caixa.";
+  if (codigo === "23505") return "Este lançamento já foi salvo.";
   if (codigo === "23503") return "O jogo escolhido não existe mais.";
   if (codigo === "23514") return "Algum campo está com valor inválido.";
   return "Não foi possível salvar. Tente de novo.";
@@ -78,12 +80,18 @@ async function apagarFotos(supabase: Supabase, caminhos: (string | null)[]) {
 
 // ---------------------------------------------------------------------
 
-/** Cria (id = null) ou altera um lançamento do caixa. */
+/**
+ * Cria (ehNovo) ou altera um lançamento do caixa. O id do novo vem da
+ * tela: dois toques em "Lançar" mandam o mesmo id e o banco recusa o 2º.
+ */
 export async function salvarLancamento(
-  id: string | null,
+  lancamentoId: string,
+  ehNovo: boolean,
   formData: FormData,
 ): Promise<ResultadoCaixa> {
   await exigirSessao(PODE_EDITAR); // não confia só na tela
+  if (!z.uuid().safeParse(lancamentoId).success) return { erro: "Lançamento inválido." };
+  const id = ehNovo ? null : lancamentoId;
   const lido = lerFormulario(formData);
   if ("erro" in lido) return { erro: lido.erro! };
 
@@ -104,7 +112,6 @@ export async function salvarLancamento(
     fotoAtual = atual.comprovante_path;
   }
 
-  const lancamentoId = id ?? crypto.randomUUID();
   let caminho = fotoAtual;
   if (lido.foto) {
     caminho = await enviarFoto(supabase, lancamentoId, lido.foto);
@@ -122,6 +129,11 @@ export async function salvarLancamento(
   if (error || !data?.length) {
     console.error("[caixa] erro ao salvar:", error?.code, error?.message);
     if (lido.foto) await apagarFotos(supabase, [caminho]); // não deixa foto órfã
+    if (!error && id) {
+      // Ninguém barrou, mas nada mudou: outra pessoa apagou o lançamento.
+      refresh();
+      return { erro: "Lançamento não encontrado." };
+    }
     return { erro: mensagemErro(error?.code ?? "42501") };
   }
 
@@ -133,6 +145,7 @@ export async function salvarLancamento(
 
 export async function excluirLancamento(id: string): Promise<ResultadoCaixa> {
   await exigirSessao(PODE_EDITAR);
+  if (!z.uuid().safeParse(id).success) return { erro: "Lançamento inválido." };
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -143,7 +156,7 @@ export async function excluirLancamento(id: string): Promise<ResultadoCaixa> {
   if (error || !data?.length) {
     console.error("[caixa] erro ao excluir:", error?.code, error?.message);
     refresh();
-    return { erro: error ? mensagemErro(error.code) : "Lançamento não encontrado." };
+    return { erro: error ? mensagemErro(error.code).replace("salvar", "apagar") : "Lançamento não encontrado." };
   }
 
   await apagarFotos(supabase, [data[0].comprovante_path]);

@@ -68,7 +68,8 @@ export async function listarLancamentosDoJogo(jogoId: string): Promise<Lancament
     console.error("[caixa] erro ao listar do jogo:", error.code, error.message);
     return [];
   }
-  return comLinks(normalizar(data));
+  // Sem link da foto: o bloco do jogo não mostra o comprovante.
+  return normalizar(data).map((l) => ({ ...l, comprovante_url: null })) as Lancamento[];
 }
 
 /**

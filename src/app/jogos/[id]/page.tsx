@@ -42,6 +42,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { listarPresencasDoJogo } from "@/lib/presencas/dados";
 import { listarLancamentosDoJogo } from "@/lib/caixa/dados";
 import { formatarReais } from "@/lib/financeiro/tipos";
+import { arredondar } from "@/lib/caixa/tipos";
 import { ConteudoLancamento } from "@/components/financeiro/caixa";
 
 export async function generateMetadata({
@@ -388,8 +389,8 @@ async function CaixaDoJogo({ jogoId }: { jogoId: string }) {
           <Lock className="size-3.5" />
           Caixa do jogo
         </span>
-        <span className={saldo < 0 ? "text-destructive tabular-nums" : "text-sucesso tabular-nums"}>
-          {formatarReais(Math.round(saldo * 100) / 100)}
+        <span className={arredondar(saldo) < 0 ? "text-destructive tabular-nums" : "text-sucesso tabular-nums"}>
+          {formatarReais(arredondar(saldo))}
         </span>
       </h2>
       <ul className="flex flex-col divide-y">

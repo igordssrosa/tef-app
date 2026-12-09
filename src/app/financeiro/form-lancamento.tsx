@@ -46,7 +46,7 @@ export function FormLancamento({
     handleSubmit,
     setValue,
     getValues,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ValoresLancamento>({
     resolver: zodResolver(lancamentoSchema),
     defaultValues: valoresIniciais(lancamento),
@@ -56,6 +56,9 @@ export function FormLancamento({
   const [erro, setErro] = useState<string>();
   const [salvando, iniciar] = useTransition();
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+  // O id do lançamento novo nasce aqui: se "Lançar" for tocado duas vezes,
+  // o segundo envio tem o mesmo id e o banco recusa (não duplica).
+  const [novoId] = useState(() => crypto.randomUUID());
 
   // Trocou entrada ↔ saída: se a categoria não existe no outro tipo, usa a primeira.
   function escolherTipo(novo: TipoLancamento) {
@@ -87,7 +90,7 @@ export function FormLancamento({
     dados.set("dados", JSON.stringify(valores));
     if (foto.tipo === "nova") dados.set("comprovante", foto.arquivo);
     if (foto.tipo === "remover") dados.set("remover_comprovante", "1");
-    executar(() => salvarLancamento(lancamento?.id ?? null, dados));
+    executar(() => salvarLancamento(lancamento?.id ?? novoId, !lancamento, dados));
   });
 
   return (
@@ -184,7 +187,7 @@ export function FormLancamento({
 
       <Mensagem erro={erro} />
 
-      <Button type="submit" className="h-12 text-base" disabled={salvando}>
+      <Button type="submit" className="h-12 text-base" disabled={salvando || isSubmitting}>
         {salvando && <Loader2 className="animate-spin" />}
         {lancamento ? "Salvar alterações" : "Lançar"}
       </Button>
@@ -342,10 +345,17 @@ function SeletorComprovante({
               </a>
             )}
             <div className="flex gap-1">
-              <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={processando}
+                onClick={() => inputRef.current?.click()}
+              >
+                {processando && <Loader2 className="animate-spin" />}
                 Trocar
               </Button>
-              <Button type="button" variant="ghost" size="sm" onClick={remover}>
+              <Button type="button" variant="ghost" size="sm" disabled={processando} onClick={remover}>
                 <X />
                 Remover
               </Button>

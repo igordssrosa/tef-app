@@ -163,7 +163,7 @@ select
   'entrada'::text as tipo,
   'mensalidade'::text as categoria,
   m.valor,
-  -- Ex.: "Mensalidade de Zé (dez/2026)"
+  -- Ex.: "Mensalidade de Zé (12/2026)"
   'Mensalidade de ' || coalesce(mb.apelido, mb.nome)
     || ' (' || to_char(m.competencia, 'MM/YYYY') || ')' as descricao,
   null::uuid as jogo_id,

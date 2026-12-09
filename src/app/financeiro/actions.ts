@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { z } from "zod";
 import { exigirSessao, type Papel } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -78,7 +79,7 @@ export async function alterarMensalidade(
  */
 export async function excluirMensalidade(id: string): Promise<{ erro: string } | undefined> {
   await exigirSessao(PODE_EDITAR);
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: "Mensalidade inválida." };
+  if (!z.uuid().safeParse(id).success) return { erro: "Mensalidade inválida." };
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("mensalidades").delete().eq("id", id).select("id");

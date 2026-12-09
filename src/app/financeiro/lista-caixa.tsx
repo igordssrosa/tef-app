@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ChevronRight, ExternalLink, Plus, Users } from "lucide-react";
+import { ExternalLink, Plus, Users } from "lucide-react";
 import type { Lancamento, ResumoCaixa } from "@/lib/caixa/tipos";
 import { formatarReais, rotuloMes } from "@/lib/financeiro/tipos";
 import { ConteudoLancamento } from "@/components/financeiro/caixa";
@@ -57,10 +56,7 @@ export function ListaCaixa({
         <ul className="flex flex-col divide-y rounded-xl border">
           {resumo.mensalidades.quantidade > 0 && (
             <li>
-              <Link
-                href={`/financeiro?mes=${mes}`}
-                className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50"
-              >
+              <div className="flex items-center gap-3 px-3 py-2.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sucesso/15 text-sucesso">
                   <Users className="size-5" />
                 </span>
@@ -68,14 +64,14 @@ export function ListaCaixa({
                   <span className="truncate font-medium">Mensalidades recebidas</span>
                   <span className="truncate text-xs text-muted-foreground">
                     {resumo.mensalidades.quantidade}{" "}
-                    {resumo.mensalidades.quantidade === 1 ? "pagamento" : "pagamentos"} no mês
+                    {resumo.mensalidades.quantidade === 1 ? "pagamento feito" : "pagamentos feitos"} neste mês
+                    (de qualquer mês de cobrança)
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold text-sucesso tabular-nums">
                   +{formatarReais(resumo.mensalidades.total)}
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-              </Link>
+              </div>
             </li>
           )}
           {lancamentos.map((l) => (

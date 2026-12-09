@@ -113,8 +113,9 @@ export function resumirCaixa(itens: Pick<ItemCaixa, "tipo" | "categoria" | "valo
   };
 }
 
-function arredondar(valor: number) {
-  return Math.round(valor * 100) / 100;
+/** Arredonda para centavos. "|| 0" evita mostrar "-R$ 0,00" (o -0 do JavaScript). */
+export function arredondar(valor: number) {
+  return Math.round(valor * 100) / 100 || 0;
 }
 
 /** Primeiro e último dia do mês ("2026-12" → ["2026-12-01", "2026-12-31"]). */

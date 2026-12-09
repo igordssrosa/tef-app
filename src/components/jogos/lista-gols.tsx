@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flame, Goal, Shuffle } from "lucide-react";
+import { Flame, Footprints, Goal, Shuffle } from "lucide-react";
 import { ordenarGols, type Gol } from "@/lib/gols/tipos";
 import { ROTULO_POSICAO, type Posicao } from "@/lib/membros/tipos";
 import { FotoMembro } from "@/components/membros/foto-membro";
@@ -40,14 +40,30 @@ export function ListaGols({ gols, autores }: Props) {
         {/* Linha vertical da "linha do tempo", atrás das bolinhas. */}
         <span aria-hidden className="absolute top-4 bottom-4 left-[3.25rem] w-px bg-border" />
         {ordenados.map((g, i) => (
-          <LinhaGol key={g.id} gol={g} numero={i + 1} autor={g.membro_id ? autores[g.membro_id] : undefined} />
+          <LinhaGol
+            key={g.id}
+            gol={g}
+            numero={i + 1}
+            autor={g.membro_id ? autores[g.membro_id] : undefined}
+            assistente={g.assistencia_id ? autores[g.assistencia_id] : undefined}
+          />
         ))}
       </ol>
     </div>
   );
 }
 
-function LinhaGol({ gol, numero, autor }: { gol: Gol; numero: number; autor?: AutorGol }) {
+function LinhaGol({
+  gol,
+  numero,
+  autor,
+  assistente,
+}: {
+  gol: Gol;
+  numero: number;
+  autor?: AutorGol;
+  assistente?: AutorGol;
+}) {
   const contra = gol.membro_id === null;
   const nome = contra ? "Gol contra" : (autor?.nome ?? "Jogador removido");
   const sub = contra
@@ -93,6 +109,21 @@ function LinhaGol({ gol, numero, autor }: { gol: Gol; numero: number; autor?: Au
           </Link>
         )}
         {sub && <span className="truncate text-xs text-muted-foreground">{sub}</span>}
+        {gol.assistencia_id && (
+          <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+            <Footprints className="size-3 shrink-0" />
+            <span className="truncate">
+              Assist.{" "}
+              {assistente ? (
+                <Link href={`/elenco/${assistente.id}`} className="font-medium hover:underline">
+                  {assistente.nome}
+                </Link>
+              ) : (
+                "jogador removido"
+              )}
+            </span>
+          </span>
+        )}
       </div>
 
       {gol.tipo === "penalti" && <Etiqueta>Pênalti</Etiqueta>}

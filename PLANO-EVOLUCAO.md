@@ -75,8 +75,11 @@ estatística de desempenho.
 - Perfil `/elenco/[id]`: "Jogos disputados" (total e por temporada).
 - Contador na súmula: "14 jogaram · 3 gols".
 
-**Decisão em aberto:** hoje a regra é "estatística individual = apenas gols". Mostrar
-"jogos disputados" e "média de gols por jogo" no perfil muda essa regra. Aceita?
+**Concluída.** Decisão: o perfil mostra jogos disputados, gols, **assistências** e média
+de gols por jogo. A assistência entrou nesta fase: campo opcional em cada gol normal
+(`gols.assistencia_id`), com ranking em Estatísticas, Competição e Início (view
+`vw_assistencias`). Quem faz gol ou dá assistência entra na presença sozinho. Diretoria
+usa abas "Súmula" e "Quem jogou" na página do jogo.
 
 ---
 

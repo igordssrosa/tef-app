@@ -1,34 +1,52 @@
 import Link from "next/link";
-import { Goal } from "lucide-react";
-import type { Artilheiro } from "@/lib/estatisticas/tipos";
+import { Footprints, Goal } from "lucide-react";
+import type { ItemRanking } from "@/lib/estatisticas/tipos";
 import { nomeExibicao } from "@/lib/membros/tipos";
 import { FotoMembro } from "@/components/membros/foto-membro";
 import { cn } from "@/lib/utils";
 
+/** O que o ranking conta: muda o ícone e a palavra embaixo do número. */
+export type TipoRanking = "gols" | "assistencias";
+
+const UNIDADE: Record<TipoRanking, [singular: string, plural: string]> = {
+  gols: ["gol", "gols"],
+  assistencias: ["assist.", "assist."],
+};
+
+const VAZIO: Record<TipoRanking, string> = {
+  gols: "Nenhum gol lançado ainda.",
+  assistencias: "Nenhuma assistência lançada ainda.",
+};
+
 /**
- * Ranking de artilheiros, com foto e link para o perfil.
+ * Ranking (artilharia ou assistências), com foto e link para o perfil.
  * `limite` corta a lista (ex.: top 5 no Início).
  */
-export function ListaArtilharia({
-  artilheiros,
+export function ListaRanking({
+  itens,
+  tipo = "gols",
   limite,
-  vazio = "Nenhum gol lançado ainda.",
+  vazio,
 }: {
-  artilheiros: Artilheiro[];
+  itens: ItemRanking[];
+  tipo?: TipoRanking;
   limite?: number;
   vazio?: string;
 }) {
-  if (artilheiros.length === 0) {
+  const Icone = tipo === "gols" ? Goal : Footprints;
+
+  if (itens.length === 0) {
     return (
       <p className="flex items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-        <Goal className="size-4 shrink-0" />
-        {vazio}
+        <Icone className="size-4 shrink-0" />
+        {vazio ?? VAZIO[tipo]}
       </p>
     );
   }
 
-  const lista = limite ? artilheiros.slice(0, limite) : artilheiros;
-  const maximo = artilheiros[0].gols;
+  const lista = limite ? itens.slice(0, limite) : itens;
+  const maximo = itens[0].total;
+  const [singular, plural] = UNIDADE[tipo];
 
   return (
     <ol className="flex flex-col divide-y rounded-xl border bg-card">
@@ -62,17 +80,17 @@ export function ListaArtilharia({
                     <span className="ml-1.5 text-xs font-normal text-muted-foreground">(inativo)</span>
                   )}
                 </span>
-                {/* Barrinha proporcional aos gols do líder. */}
+                {/* Barrinha proporcional ao total do líder. */}
                 <span aria-hidden className="h-1.5 w-full rounded-full bg-muted">
                   <span
                     className="block h-full rounded-full bg-primary"
-                    style={{ width: `${(a.gols / maximo) * 100}%` }}
+                    style={{ width: `${(a.total / maximo) * 100}%` }}
                   />
                 </span>
               </div>
               <span className="flex shrink-0 flex-col items-end leading-tight">
-                <span className="text-xl font-bold tabular-nums">{a.gols}</span>
-                <span className="text-[11px] text-muted-foreground">{a.gols === 1 ? "gol" : "gols"}</span>
+                <span className="text-xl font-bold tabular-nums">{a.total}</span>
+                <span className="text-[11px] text-muted-foreground">{a.total === 1 ? singular : plural}</span>
               </span>
             </Link>
           </li>

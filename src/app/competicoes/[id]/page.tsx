@@ -7,9 +7,9 @@ import { buscarCompeticao } from "@/lib/competicoes/dados";
 import { listarJogosPublicos } from "@/lib/jogos/dados";
 import { ROTULO_TIPO_COMPETICAO } from "@/lib/competicoes/tipos";
 import { calcularCampanha } from "@/lib/jogos/tipos";
-import { listarArtilharia } from "@/lib/estatisticas/dados";
-import { montarArtilharia } from "@/lib/estatisticas/tipos";
-import { ListaArtilharia } from "@/components/estatisticas/lista-artilharia";
+import { listarArtilharia, listarAssistencias } from "@/lib/estatisticas/dados";
+import { montarRanking } from "@/lib/estatisticas/tipos";
+import { ListaRanking } from "@/components/estatisticas/lista-ranking";
 import { dataNumerica } from "@/lib/datas";
 import { BadgeStatusCompeticao } from "@/components/competicoes/badge-status";
 import { CartaoJogo } from "@/components/jogos/cartao-jogo";
@@ -57,16 +57,18 @@ export default function PaginaCompeticao({ params }: PageProps<"/competicoes/[id
 
 async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params">) {
   const { id } = await params;
-  const [competicao, todos, artilharia] = await Promise.all([
+  const [competicao, todos, artilharia, assistencias] = await Promise.all([
     buscarCompeticao(id),
     listarJogosPublicos(),
     listarArtilharia(),
+    listarAssistencias(),
   ]);
   if (!competicao) notFound();
 
   const jogos = todos.filter((j) => j.competicao_id === id);
   const campanha = calcularCampanha(jogos);
-  const artilheiros = montarArtilharia(artilharia.filter((a) => a.competicao_id === id));
+  const artilheiros = montarRanking(artilharia.filter((a) => a.competicao_id === id));
+  const garcons = montarRanking(assistencias.filter((a) => a.competicao_id === id));
   // Em ordem cronológica: dá para "ler" a campanha de cima para baixo.
   const emOrdem = [...jogos].reverse();
 
@@ -138,7 +140,14 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
       {artilheiros.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-muted-foreground">Artilheiros</h2>
-          <ListaArtilharia artilheiros={artilheiros} />
+          <ListaRanking itens={artilheiros} />
+        </section>
+      )}
+
+      {garcons.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-muted-foreground">Assistências</h2>
+          <ListaRanking itens={garcons} tipo="assistencias" />
         </section>
       )}
 

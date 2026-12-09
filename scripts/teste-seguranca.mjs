@@ -108,6 +108,8 @@ await escritaBloqueada("criar membro", "/rest/v1/membros", "POST", { nome: "TEST
 await escritaBloqueada("criar adversário", "/rest/v1/adversarios", "POST", { nome: "TESTE-SEGURANCA" });
 await escritaBloqueada("alterar jogos", `/rest/v1/jogos?id=neq.${ID_FALSO}`, "PATCH", { local: "TESTE" });
 await escritaBloqueada("apagar gols", `/rest/v1/gols?id=neq.${ID_FALSO}`, "DELETE");
+await escritaBloqueada("marcar presença", "/rest/v1/presencas", "POST", { jogo_id: ID_FALSO, membro_id: ID_FALSO });
+await escritaBloqueada("apagar presenças", `/rest/v1/presencas?jogo_id=neq.${ID_FALSO}`, "DELETE");
 await escritaBloqueada("alterar mensalidades", `/rest/v1/mensalidades?id=neq.${ID_FALSO}`, "PATCH", { status: "pago" });
 await escritaBloqueada("alterar configuracoes", "/rest/v1/configuracoes?chave=eq.nome_time", "PATCH", { valor: "TESTE" });
 await escritaBloqueada("virar admin (criar perfil)", "/rest/v1/perfis", "POST", { id: ID_FALSO, papel: "admin" });

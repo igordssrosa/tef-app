@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { DadosPessoais } from "./dados-pessoais";
 import { MensalidadesMembro } from "./mensalidades-membro";
 import { listarGolsDoMembro } from "@/lib/gols/dados";
+import { listarJogosDisputados } from "@/lib/presencas/dados";
 import { detalheGol, ordenarGols } from "@/lib/gols/tipos";
 import { ROTULO_TIPO_JOGO, textoConfronto } from "@/lib/jogos/tipos";
 import { dataNumerica } from "@/lib/datas";
@@ -132,49 +133,87 @@ async function Perfil({ params }: Pick<PageProps<"/elenco/[id]">, "params">) {
   );
 }
 
-/** Total de gols, gols por temporada e os jogos em que marcou. */
+/** Uma linha da tabela por temporada. */
+type Numeros = { jogos: number; gols: number; assistencias: number };
+
+/**
+ * Números do jogador: jogos disputados, gols, assistências e média de
+ * gols por jogo (total e por temporada) + os jogos em que participou de gol.
+ */
 async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
-  const jogos = await listarGolsDoMembro(membro.id);
-  const total = jogos.reduce((soma, j) => soma + j.gols.length, 0);
+  const [participacoes, disputados] = await Promise.all([
+    listarGolsDoMembro(membro.id),
+    listarJogosDisputados(membro.id),
+  ]);
 
-  // Diretor que não joga e nunca marcou: nada a mostrar.
-  if (total === 0 && !membro.eh_jogador) return null;
-
-  const porTemporada = new Map<number, number>();
-  for (const { jogo, gols } of jogos) {
-    porTemporada.set(jogo.temporada, (porTemporada.get(jogo.temporada) ?? 0) + gols.length);
+  const total: Numeros = { jogos: disputados.length, gols: 0, assistencias: 0 };
+  const porTemporada = new Map<number, Numeros>();
+  const daTemporada = (ano: number) => {
+    let n = porTemporada.get(ano);
+    if (!n) porTemporada.set(ano, (n = { jogos: 0, gols: 0, assistencias: 0 }));
+    return n;
+  };
+  for (const jogo of disputados) daTemporada(jogo.temporada).jogos++;
+  for (const { jogo, gols, assistencias } of participacoes) {
+    total.gols += gols.length;
+    total.assistencias += assistencias.length;
+    daTemporada(jogo.temporada).gols += gols.length;
+    daTemporada(jogo.temporada).assistencias += assistencias.length;
   }
+
+  // Diretor que não joga e nunca entrou em campo: nada a mostrar.
+  if (!membro.eh_jogador && total.jogos === 0 && participacoes.length === 0) return null;
+
+  const temporadas = [...porTemporada.entries()].sort((a, b) => b[0] - a[0]);
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Gols</h2>
+      <h2 className="text-lg font-semibold">Pelo TEF</h2>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border p-4">
-        <div className="flex flex-col">
-          <span className="text-4xl font-black tabular-nums">{total}</span>
-          <span className="text-sm text-muted-foreground">
-            {total === 1 ? "gol pelo TEF" : "gols pelo TEF"}
-          </span>
-        </div>
-        {porTemporada.size > 0 && (
-          <ul className="flex flex-wrap gap-1.5">
-            {[...porTemporada.entries()]
-              .sort((a, b) => b[0] - a[0])
-              .map(([ano, n]) => (
-                <li key={ano}>
-                  <Badge variant="secondary" className="tabular-nums">
-                    {ano}: {n} {n === 1 ? "gol" : "gols"}
-                  </Badge>
-                </li>
-              ))}
-          </ul>
-        )}
+      <div className="grid grid-cols-4 divide-x rounded-xl border py-3 text-center">
+        <Numero valor={total.jogos} rotulo={total.jogos === 1 ? "jogo" : "jogos"} />
+        <Numero valor={total.gols} rotulo={total.gols === 1 ? "gol" : "gols"} />
+        <Numero valor={total.assistencias} rotulo="assist." />
+        <Numero valor={media(total)} rotulo="gols/jogo" />
       </div>
 
-      {jogos.length > 0 && (
+      {temporadas.length > 1 && (
+        <div className="overflow-x-auto rounded-xl border">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-xs text-muted-foreground">
+                <th className="p-2 pl-3 text-left font-medium">Temporada</th>
+                <th className="p-2 font-medium" title="Jogos disputados">J</th>
+                <th className="p-2 font-medium" title="Gols">G</th>
+                <th className="p-2 font-medium" title="Assistências">A</th>
+                <th className="p-2 pr-3 font-medium" title="Média de gols por jogo">Média</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {temporadas.map(([ano, n]) => (
+                <tr key={ano} className="text-center tabular-nums">
+                  <td className="p-2 pl-3 text-left font-medium">{ano}</td>
+                  <td className="p-2">{n.jogos}</td>
+                  <td className="p-2">{n.gols}</td>
+                  <td className="p-2">{n.assistencias}</td>
+                  <td className="p-2 pr-3">{media(n)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {participacoes.length > 0 && (
         <ul className="flex flex-col divide-y rounded-xl border">
-          {jogos.map(({ jogo, gols }) => {
+          {participacoes.map(({ jogo, gols, assistencias }) => {
             const detalhes = ordenarGols(gols).map(detalheGol).filter(Boolean).join(" · ");
+            const resumo = [
+              gols.length ? `${gols.length} ${gols.length === 1 ? "gol" : "gols"}` : null,
+              assistencias.length ? `${assistencias.length} assist.` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
             return (
               <li key={jogo.id}>
                 <Link
@@ -190,9 +229,7 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
                       {detalhes && ` · ${detalhes}`}
                     </span>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">
-                    {gols.length} {gols.length === 1 ? "gol" : "gols"}
-                  </span>
+                  <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{resumo}</span>
                 </Link>
               </li>
             );
@@ -200,12 +237,27 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
         </ul>
       )}
 
-      {total === 0 && (
+      {total.jogos === 0 && participacoes.length === 0 && (
         <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-          Ainda sem gols pelo TEF.
+          Ainda sem jogos registrados pelo TEF.
         </p>
       )}
     </section>
+  );
+}
+
+/** Média de gols por jogo disputado ("0,67"), ou "–" sem jogos. */
+function media({ jogos, gols }: Numeros) {
+  if (jogos === 0) return "–";
+  return (gols / jogos).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function Numero({ valor, rotulo }: { valor: number | string; rotulo: string }) {
+  return (
+    <div className="flex flex-col px-1">
+      <span className="text-2xl font-black tabular-nums sm:text-3xl">{valor}</span>
+      <span className="text-xs text-muted-foreground">{rotulo}</span>
+    </div>
   );
 }
 

@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { listarJogosPublicos } from "@/lib/jogos/dados";
-import { listarArtilharia, listarEstatisticasTime } from "@/lib/estatisticas/dados";
-import { montarArtilharia, somarCampanha } from "@/lib/estatisticas/tipos";
+import {
+  listarArtilharia,
+  listarAssistencias,
+  listarEstatisticasTime,
+} from "@/lib/estatisticas/dados";
+import { montarRanking, somarCampanha } from "@/lib/estatisticas/tipos";
 import { Escudo, NomeClube } from "@/components/escudo";
 import { CartaoJogo } from "@/components/jogos/cartao-jogo";
 import { ResumoCampanha } from "@/components/jogos/resumo-campanha";
-import { ListaArtilharia } from "@/components/estatisticas/lista-artilharia";
+import { ListaRanking } from "@/components/estatisticas/lista-ranking";
 import { SoDiretoria } from "@/components/so-diretoria";
 import { CartaoFinanceiro } from "@/components/financeiro/cartao-financeiro";
 
@@ -17,13 +21,14 @@ export const metadata: Metadata = {
 
 /**
  * Início: próximo jogo, último resultado, resumo da temporada e top 5
- * artilheiros. Tudo vem do cache (igual para todos os visitantes).
+ * artilheiros e assistências. Tudo vem do cache (igual para todos os visitantes).
  */
 export default async function Inicio() {
-  const [jogos, linhas, artilharia] = await Promise.all([
+  const [jogos, linhas, artilharia, assistencias] = await Promise.all([
     listarJogosPublicos(),
     listarEstatisticasTime(),
     listarArtilharia(),
+    listarAssistencias(),
   ]);
 
   // A lista vem do mais novo para o mais antigo.
@@ -33,7 +38,8 @@ export default async function Inicio() {
   // Temporada do resumo = a mais recente que já tem jogo realizado.
   const temporada = linhas.length ? Math.max(...linhas.map((l) => l.temporada)) : null;
   const campanha = somarCampanha(linhas.filter((l) => l.temporada === temporada));
-  const artilheiros = montarArtilharia(artilharia.filter((a) => a.temporada === temporada));
+  const artilheiros = montarRanking(artilharia.filter((a) => a.temporada === temporada));
+  const garcons = montarRanking(assistencias.filter((a) => a.temporada === temporada));
 
   return (
     <>
@@ -84,8 +90,18 @@ export default async function Inicio() {
               href={`/estatisticas?temporada=${temporada}`}
               link="Ver todos"
             >
-              <ListaArtilharia artilheiros={artilheiros} limite={5} />
+              <ListaRanking itens={artilheiros} limite={5} />
             </Secao>
+
+            {garcons.length > 0 && (
+              <Secao
+                titulo={`Assistências de ${temporada}`}
+                href={`/estatisticas?temporada=${temporada}`}
+                link="Ver todos"
+              >
+                <ListaRanking itens={garcons} tipo="assistencias" limite={5} />
+              </Secao>
+            )}
           </>
         )}
       </div>

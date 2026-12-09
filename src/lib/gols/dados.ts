@@ -27,11 +27,17 @@ export async function listarGolsDoJogo(jogoId: string): Promise<Gol[]> {
   return data as Gol[];
 }
 
-export type JogoComGols = { jogo: JogoPublico; gols: Gol[] };
+export type JogoComGols = {
+  jogo: JogoPublico;
+  /** Gols que o membro marcou neste jogo. */
+  gols: Gol[];
+  /** Gols em que o membro deu a assistência. */
+  assistencias: Gol[];
+};
 
 /**
- * Jogos em que o membro marcou (mais recentes primeiro), cada um com os
- * gols dele naquele jogo. Em cache para todos.
+ * Jogos em que o membro marcou ou deu assistência (mais recentes
+ * primeiro), cada um com os gols e as assistências dele. Em cache para todos.
  */
 export async function listarGolsDoMembro(membroId: string): Promise<JogoComGols[]> {
   "use cache";
@@ -41,11 +47,13 @@ export async function listarGolsDoMembro(membroId: string): Promise<JogoComGols[
   if (!ehUuid(membroId)) return [];
   const supabase = createPublicClient();
 
-  const { data: gols, error } = await supabase
+  // ehUuid acima garante que o id não tem nada além de letras, números e "-".
+  const { data, error } = await supabase
     .from("gols")
     .select(COLUNAS_GOL)
-    .eq("membro_id", membroId);
+    .or(`membro_id.eq.${membroId},assistencia_id.eq.${membroId}`);
   if (error) throw new Error(`Erro ao listar os gols: ${error.message}`);
+  const gols = data as Gol[];
   if (!gols.length) return [];
 
   const ids = [...new Set(gols.map((g) => g.jogo_id))];
@@ -58,6 +66,7 @@ export async function listarGolsDoMembro(membroId: string): Promise<JogoComGols[
 
   return (jogos as JogoPublico[]).map((jogo) => ({
     jogo,
-    gols: (gols as Gol[]).filter((g) => g.jogo_id === jogo.id),
+    gols: gols.filter((g) => g.jogo_id === jogo.id && g.membro_id === membroId),
+    assistencias: gols.filter((g) => g.jogo_id === jogo.id && g.assistencia_id === membroId),
   }));
 }

@@ -12,6 +12,7 @@ import {
   MapPin,
   Pencil,
   Trophy,
+  Users,
 } from "lucide-react";
 import { buscarJogoCompleto, buscarJogoPublico } from "@/lib/jogos/dados";
 import { dataLonga, dataNumerica, horario } from "@/lib/datas";
@@ -35,6 +36,10 @@ import { listarMembrosPublicos } from "@/lib/membros/dados";
 import { listarGolsDoJogo } from "@/lib/gols/dados";
 import { ListaGols, resumoAutores, type AutorGol } from "@/components/jogos/lista-gols";
 import { Sumula, type JogadorSumula } from "@/components/jogos/sumula";
+import { Presenca } from "@/components/jogos/presenca";
+import { FotoMembro } from "@/components/membros/foto-membro";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { listarPresencasDoJogo } from "@/lib/presencas/dados";
 
 export async function generateMetadata({
   params,
@@ -178,65 +183,142 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
 }
 
 /**
- * Gols do jogo. Visitante vê só a lista de quem marcou; a diretoria
- * logada vê a súmula com +1 / −1 por jogador.
+ * Gols e presença do jogo. Visitante vê a lista de quem marcou e de quem
+ * jogou; a diretoria logada vê duas abas: a súmula (+1 / −1 por jogador)
+ * e "Quem jogou" (marcar/desmarcar).
  */
 async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
-  const [gols, membros] = await Promise.all([
+  const [gols, membros, presentes] = await Promise.all([
     listarGolsDoJogo(jogo.id),
     listarMembrosPublicos(),
+    listarPresencasDoJogo(jogo.id),
   ]);
   const autores = Object.fromEntries(membros.map((m) => [m.id, paraAutor(m)]));
+  const jogaram = presentes
+    .map((id) => autores[id])
+    .filter((a): a is AutorGol => !!a)
+    .sort(ordemDaLista);
 
-  const publico =
-    gols.length > 0 ? (
-      <section className="flex flex-col gap-3 rounded-xl border p-4">
-        <h2 className="flex items-center justify-between font-semibold">
-          Gols do TEF
-          <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-foreground tabular-nums">
-            {gols.length}
-          </span>
-        </h2>
-        <ListaGols gols={gols} autores={autores} />
-      </section>
-    ) : null;
+  const publico = (
+    <>
+      {gols.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-xl border p-4">
+          <h2 className="flex items-center justify-between font-semibold">
+            Gols do TEF
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-foreground tabular-nums">
+              {gols.length}
+            </span>
+          </h2>
+          <ListaGols gols={gols} autores={autores} />
+        </section>
+      )}
+      {jogaram.length > 0 && <QuemJogou jogadores={jogaram} />}
+    </>
+  );
 
-  // Só jogo realizado tem súmula (o banco recusa gol em W.O., agendado
-  // ou cancelado). Agendado: a diretoria vê a dica de como abrir.
+  // Só jogo realizado tem súmula e lista de quem jogou (o banco recusa
+  // em W.O., agendado ou cancelado). Agendado: a diretoria vê a dica.
   if (jogo.status !== "realizado") {
     if (jogo.status !== "agendado") return null;
     return (
       <SoDiretoria>
         <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-          A súmula de gols abre quando o jogo estiver como <strong>Realizado</strong>:
-          edite o jogo e lance o placar.
+          A súmula de gols e a lista de quem jogou abrem quando o jogo estiver como{" "}
+          <strong>Realizado</strong>: edite o jogo e lance o placar.
         </p>
       </SoDiretoria>
     );
   }
 
-  // Na súmula: jogadores ativos + quem já marcou neste jogo (mesmo que
-  // hoje esteja inativo). Ordem fixa (os botões não "pulam" ao tocar):
-  // por nome, goleiros por último.
-  const marcaram = new Set(gols.map((g) => g.membro_id));
+  // Na súmula e na presença: jogadores ativos + quem já participou deste
+  // jogo (mesmo que hoje esteja inativo). Ordem fixa (os botões não
+  // "pulam" ao tocar): por nome, goleiros por último.
+  const participaram = new Set([
+    ...presentes,
+    ...gols.flatMap((g) => [g.membro_id, g.assistencia_id]),
+  ]);
   const jogadores: JogadorSumula[] = membros
-    .filter((m) => (m.eh_jogador && m.ativo) || marcaram.has(m.id))
+    .filter((m) => (m.eh_jogador && m.ativo) || participaram.has(m.id))
     .map(paraAutor)
-    .sort(
-      (a, b) =>
-        Number(a.posicao === "goleiro") - Number(b.posicao === "goleiro") ||
-        a.nome.localeCompare(b.nome, "pt-BR"),
-    );
+    .sort(ordemDaLista);
+
+  // Quem fez gol ou deu assistência fica marcado e travado na presença.
+  const travados: Record<string, "gol" | "assistencia"> = {};
+  for (const g of gols) {
+    if (g.assistencia_id) travados[g.assistencia_id] ??= "assistencia";
+  }
+  for (const g of gols) {
+    if (g.membro_id) travados[g.membro_id] = "gol";
+  }
 
   return (
     <SoDiretoria fallback={publico}>
-      <Sumula
-        jogoId={jogo.id}
-        golsPro={jogo.gols_pro ?? 0}
-        gols={gols}
-        jogadores={jogadores}
-      />
+      <Tabs defaultValue="sumula" className="gap-4">
+        <TabsList className="h-11 w-full group-data-horizontal/tabs:h-11">
+          <TabsTrigger value="sumula" className="h-full">
+            <Goal />
+            Súmula
+            <span className="tabular-nums text-muted-foreground">{gols.length}</span>
+          </TabsTrigger>
+          <TabsTrigger value="presenca" className="h-full">
+            <Users />
+            Quem jogou
+            <span className="tabular-nums text-muted-foreground">{presentes.length}</span>
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="sumula" keepMounted className="text-base">
+          <Sumula
+            jogoId={jogo.id}
+            golsPro={jogo.gols_pro ?? 0}
+            gols={gols}
+            jogadores={jogadores}
+          />
+        </TabsContent>
+        <TabsContent value="presenca" keepMounted className="text-base">
+          <Presenca
+            jogoId={jogo.id}
+            jogadores={jogadores}
+            presentes={presentes}
+            travados={travados}
+          />
+        </TabsContent>
+      </Tabs>
     </SoDiretoria>
+  );
+}
+
+/** Por nome, goleiros por último. */
+function ordemDaLista(a: AutorGol, b: AutorGol) {
+  return (
+    Number(a.posicao === "goleiro") - Number(b.posicao === "goleiro") ||
+    a.nome.localeCompare(b.nome, "pt-BR")
+  );
+}
+
+/** Visitante: quem jogou, com foto e link para o perfil. */
+function QuemJogou({ jogadores }: { jogadores: AutorGol[] }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border p-4">
+      <h2 className="flex items-center justify-between font-semibold">
+        Quem jogou
+        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-bold text-secondary-foreground tabular-nums">
+          {jogadores.length}
+        </span>
+      </h2>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {jogadores.map((j) => (
+          <li key={j.id}>
+            <Link
+              href={`/elenco/${j.id}`}
+              className="flex items-center gap-2 rounded-lg p-1.5 transition-colors hover:bg-muted/50"
+            >
+              <FotoMembro url={j.foto_url} nome={j.nome} sizes="32px" className="size-8 shrink-0 rounded-full" />
+              <span className="truncate text-sm font-medium">{j.nome}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

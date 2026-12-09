@@ -26,10 +26,12 @@ export type Gol = {
   membro_id: string | null;
   tipo: TipoGol;
   minuto: number | null;
+  /** Quem deu o passe (só em gol normal). */
+  assistencia_id: string | null;
   created_at: string;
 };
 
-export const COLUNAS_GOL = "id, jogo_id, membro_id, tipo, minuto, created_at";
+export const COLUNAS_GOL = "id, jogo_id, membro_id, tipo, minuto, assistencia_id, created_at";
 
 /** Ordem da súmula: pelo minuto (quem não tem minuto vai pro fim), depois pela hora do lançamento. */
 export function ordenarGols<T extends Pick<Gol, "minuto" | "created_at">>(gols: T[]) {
@@ -73,10 +75,23 @@ export const golSchema = z
     membro_id: z.string().refine((v) => v === "" || ehUuid(v), "Jogador inválido."),
     tipo: z.enum(TIPOS_GOL),
     minuto: minutoGolSchema,
+    /** "" = sem assistência. */
+    assistencia_id: z
+      .string()
+      .refine((v) => v === "" || ehUuid(v), "Assistência inválida.")
+      .default(""),
   })
   .refine((d) => (d.tipo === "contra_a_favor") === (d.membro_id === ""), {
     message: "Gol contra a favor não tem autor; os outros precisam de um jogador.",
     path: ["tipo"],
+  })
+  .refine((d) => d.assistencia_id === "" || d.tipo === "normal", {
+    message: "Só gol normal tem assistência.",
+    path: ["assistencia_id"],
+  })
+  .refine((d) => d.assistencia_id === "" || d.assistencia_id !== d.membro_id, {
+    message: "O autor do gol não pode dar a própria assistência.",
+    path: ["assistencia_id"],
   });
 
 export type ValoresGol = z.infer<typeof golSchema>;
@@ -88,5 +103,6 @@ export function paraBancoGol(v: ValoresGol) {
     membro_id: v.membro_id === "" ? null : v.membro_id,
     tipo: v.tipo,
     minuto: v.minuto === "" ? null : Number(v.minuto),
+    assistencia_id: v.assistencia_id === "" ? null : v.assistencia_id,
   };
 }

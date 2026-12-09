@@ -29,8 +29,12 @@ export type LinhaEstatistica = {
 export const COLUNAS_ESTATISTICA =
   "temporada, tipo, competicao_id, competicao_nome, jogos, vitorias, empates, derrotas, gols_pro, gols_contra, saldo";
 
-/** Uma linha da view vw_artilharia. */
-export type LinhaArtilharia = {
+/**
+ * Uma linha das views vw_artilharia e vw_assistencias. A coluna de
+ * contagem (gols ou assistencias) chega com o nome "total" (apelido na
+ * consulta), então as duas usam o mesmo ranking.
+ */
+export type LinhaRanking = {
   membro_id: string;
   nome: string;
   apelido: string | null;
@@ -39,11 +43,12 @@ export type LinhaArtilharia = {
   temporada: number;
   tipo: TipoJogo;
   competicao_id: string | null;
-  gols: number;
+  total: number;
 };
 
-export const COLUNAS_ARTILHARIA =
-  "membro_id, nome, apelido, foto_url, ativo, temporada, tipo, competicao_id, gols";
+const COLUNAS_RANKING = "membro_id, nome, apelido, foto_url, ativo, temporada, tipo, competicao_id";
+export const COLUNAS_ARTILHARIA = `${COLUNAS_RANKING}, total:gols`;
+export const COLUNAS_ASSISTENCIAS = `${COLUNAS_RANKING}, total:assistencias`;
 
 /** Filtros da tela (vazio = todos). */
 export type Filtros = { temporada?: string; tipo?: string; competicao?: string };
@@ -75,39 +80,40 @@ export function somarCampanha(linhas: LinhaEstatistica[]): Campanha {
 }
 
 // ---------------------------------------------------------------------
-// Artilharia
+// Rankings (artilharia e assistências)
 // ---------------------------------------------------------------------
 
-export type Artilheiro = {
+export type ItemRanking = {
   membro_id: string;
   nome: string;
   apelido: string | null;
   foto_url: string | null;
   ativo: boolean;
-  gols: number;
+  /** Gols (artilharia) ou assistências. */
+  total: number;
   /** Posição no ranking (empatados dividem a mesma posição). */
   posicao: number;
 };
 
-/** Soma os gols de cada jogador e ordena (mais gols primeiro). */
-export function montarArtilharia(linhas: LinhaArtilharia[]): Artilheiro[] {
-  const porMembro = new Map<string, Omit<Artilheiro, "posicao">>();
+/** Soma o total de cada jogador e ordena (maior primeiro). */
+export function montarRanking(linhas: LinhaRanking[]): ItemRanking[] {
+  const porMembro = new Map<string, Omit<ItemRanking, "posicao">>();
   for (const l of linhas) {
     const atual = porMembro.get(l.membro_id);
-    if (atual) atual.gols += l.gols;
+    if (atual) atual.total += l.total;
     else {
-      const { membro_id, nome, apelido, foto_url, ativo, gols } = l;
-      porMembro.set(membro_id, { membro_id, nome, apelido, foto_url, ativo, gols });
+      const { membro_id, nome, apelido, foto_url, ativo, total } = l;
+      porMembro.set(membro_id, { membro_id, nome, apelido, foto_url, ativo, total });
     }
   }
   const ordenados = [...porMembro.values()].sort(
-    (a, b) => b.gols - a.gols || (a.apelido || a.nome).localeCompare(b.apelido || b.nome, "pt-BR"),
+    (a, b) => b.total - a.total || (a.apelido || a.nome).localeCompare(b.apelido || b.nome, "pt-BR"),
   );
   // Ranking "1, 2, 2, 4": quem empata fica na mesma posição.
-  const ranking: Artilheiro[] = [];
+  const ranking: ItemRanking[] = [];
   ordenados.forEach((a, i) => {
     const anterior = ranking[i - 1];
-    const posicao = anterior && anterior.gols === a.gols ? anterior.posicao : i + 1;
+    const posicao = anterior && anterior.total === a.total ? anterior.posicao : i + 1;
     ranking.push({ ...a, posicao });
   });
   return ranking;

@@ -79,7 +79,7 @@ async function apagarFotos(supabase: Supabase, urls: (string | null)[]) {
 function mensagemErroBanco(codigo: string | undefined) {
   if (codigo === "42501") return "Você não tem permissão para isso.";
   if (codigo === "23503")
-    return "Este membro tem registros ligados a ele (gols, mensalidades). Desative em vez de excluir.";
+    return "Este membro tem registros ligados a ele (jogos disputados, gols, assistências, mensalidades). Desative em vez de excluir.";
   return "Não foi possível salvar. Tente de novo.";
 }
 

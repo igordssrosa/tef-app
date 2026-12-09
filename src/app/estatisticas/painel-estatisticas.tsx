@@ -10,12 +10,12 @@ import {
   filtrar,
   jogosComResultado,
   maiorGoleada,
-  montarArtilharia,
+  montarRanking,
   resultadosPorMes,
   retrospectoPorAdversario,
   sequenciasInvictas,
   somarCampanha,
-  type LinhaArtilharia,
+  type LinhaRanking,
   type LinhaEstatistica,
   type Retrospecto,
   type Sequencia,
@@ -23,12 +23,13 @@ import {
 import { dataNumerica } from "@/lib/datas";
 import { Filtro } from "@/components/form/filtro";
 import { ResumoCampanha } from "@/components/jogos/resumo-campanha";
-import { ListaArtilharia } from "@/components/estatisticas/lista-artilharia";
+import { ListaRanking } from "@/components/estatisticas/lista-ranking";
 import { GraficoResultados } from "@/components/estatisticas/grafico-resultados";
 
 type Props = {
   linhas: LinhaEstatistica[];
-  artilharia: LinhaArtilharia[];
+  artilharia: LinhaRanking[];
+  assistencias: LinhaRanking[];
   jogos: JogoPublico[];
   competicoes: Pick<Competicao, "id" | "nome" | "temporada">[];
 };
@@ -37,7 +38,7 @@ type Props = {
  * Estatísticas com filtros no endereço (/estatisticas?temporada=2026),
  * igual à lista de jogos. Usa useSearchParams: fica dentro de <Suspense>.
  */
-export function PainelEstatisticas({ linhas, artilharia, jogos, competicoes }: Props) {
+export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, competicoes }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -67,7 +68,8 @@ export function PainelEstatisticas({ linhas, artilharia, jogos, competicoes }: P
   );
 
   const campanha = somarCampanha(filtrar(linhas, f));
-  const artilheiros = montarArtilharia(filtrar(artilharia, f));
+  const artilheiros = montarRanking(filtrar(artilharia, f));
+  const garcons = montarRanking(filtrar(assistencias, f));
   const emOrdem = jogosComResultado(filtrar(jogos, f));
   const meses = resultadosPorMes(emOrdem);
   const aplicada = maiorGoleada(emOrdem, 1);
@@ -129,7 +131,15 @@ export function PainelEstatisticas({ linhas, artilharia, jogos, competicoes }: P
           </Secao>
 
           <Secao titulo="Artilharia">
-            <ListaArtilharia artilheiros={artilheiros} vazio="Nenhum gol com autor lançado nesses jogos." />
+            <ListaRanking itens={artilheiros} vazio="Nenhum gol com autor lançado nesses jogos." />
+          </Secao>
+
+          <Secao titulo="Assistências">
+            <ListaRanking
+              itens={garcons}
+              tipo="assistencias"
+              vazio="Nenhuma assistência lançada nesses jogos."
+            />
           </Secao>
 
           <Secao titulo="Destaques">

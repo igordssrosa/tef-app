@@ -14,7 +14,7 @@ import { ROTULO_POSICAO } from "@/lib/membros/tipos";
 import { FotoMembro } from "@/components/membros/foto-membro";
 import { ListaGols, type AutorGol } from "@/components/jogos/lista-gols";
 import { Mensagem } from "@/components/mensagem";
-import { classeCampo } from "@/components/form/campos";
+import { classeCampo, classeSelect } from "@/components/form/campos";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -78,9 +78,15 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
     setErro("Sem conexão com o servidor. Confira a internet e tente de novo.");
   }
 
-  function lancar(tipo: TipoGol, minuto: string) {
+  function lancar(tipo: TipoGol, minuto: string, assistenciaId: string) {
     if (!alvo) return;
-    const valores = { jogo_id: jogoId, membro_id: alvo.membroId, tipo, minuto };
+    const valores = {
+      jogo_id: jogoId,
+      membro_id: alvo.membroId,
+      tipo,
+      minuto,
+      assistencia_id: assistenciaId,
+    };
     setAlvo(null);
     setErro(undefined);
     iniciar(async () => {
@@ -92,6 +98,7 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
           membro_id: valores.membro_id || null,
           tipo,
           minuto: minuto ? Number(minuto) : null,
+          assistencia_id: assistenciaId || null,
           created_at: new Date().toISOString(),
         },
       });
@@ -177,7 +184,12 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
         </ul>
       )}
 
-      <JanelaGol alvo={alvo} onFechar={() => setAlvo(null)} onLancar={lancar} />
+      <JanelaGol
+        alvo={alvo}
+        jogadores={jogadores}
+        onFechar={() => setAlvo(null)}
+        onLancar={lancar}
+      />
     </section>
   );
 }
@@ -264,21 +276,32 @@ function LinhaAutor({
   );
 }
 
-/** Janela do +1: tipo do gol (normal, pênalti, falta) e minuto opcional. */
+type Lancar = (tipo: TipoGol, minuto: string, assistenciaId: string) => void;
+
+/** Janela do +1: tipo do gol, minuto e assistência (opcionais). */
 function JanelaGol({
   alvo,
+  jogadores,
   onFechar,
   onLancar,
 }: {
   alvo: Alvo | null;
+  jogadores: JogadorSumula[];
   onFechar: () => void;
-  onLancar: (tipo: TipoGol, minuto: string) => void;
+  onLancar: Lancar;
 }) {
   return (
     <Dialog open={alvo !== null} onOpenChange={(aberto) => !aberto && onFechar()}>
       <DialogContent>
         {/* key: cada gol começa com o formulário limpo. */}
-        {alvo && <FormGol key={alvo.membroId + alvo.nome} alvo={alvo} onLancar={onLancar} />}
+        {alvo && (
+          <FormGol
+            key={alvo.membroId + alvo.nome}
+            alvo={alvo}
+            jogadores={jogadores}
+            onLancar={onLancar}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -286,14 +309,17 @@ function JanelaGol({
 
 function FormGol({
   alvo,
+  jogadores,
   onLancar,
 }: {
   alvo: Alvo;
-  onLancar: (tipo: TipoGol, minuto: string) => void;
+  jogadores: JogadorSumula[];
+  onLancar: Lancar;
 }) {
   const contra = alvo.membroId === "";
   const [tipo, setTipo] = useState<TipoGol>(contra ? "contra_a_favor" : "normal");
   const [minuto, setMinuto] = useState("");
+  const [assistencia, setAssistencia] = useState("");
   const [erro, setErro] = useState<string>();
 
   function enviar(e: React.FormEvent) {
@@ -301,7 +327,8 @@ function FormGol({
     // Mesma validação do servidor (só o minuto pode estar errado aqui).
     const lido = minutoGolSchema.safeParse(minuto);
     if (!lido.success) return setErro(lido.error.issues[0].message);
-    onLancar(tipo, lido.data);
+    // Assistência só vale em gol normal (o banco também confere).
+    onLancar(tipo, lido.data, tipo === "normal" ? assistencia : "");
   }
 
   return (
@@ -331,6 +358,28 @@ function FormGol({
               </Button>
             ))}
           </div>
+        </div>
+      )}
+
+      {tipo === "normal" && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="assistencia-gol">Assistência (opcional)</Label>
+          <select
+            id="assistencia-gol"
+            className={classeSelect}
+            value={assistencia}
+            onChange={(e) => setAssistencia(e.target.value)}
+          >
+            <option value="">Sem assistência</option>
+            {jogadores
+              .filter((j) => j.id !== alvo.membroId)
+              .map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.nome}
+                  {j.numero_camisa !== null ? ` (#${j.numero_camisa})` : ""}
+                </option>
+              ))}
+          </select>
         </div>
       )}
 

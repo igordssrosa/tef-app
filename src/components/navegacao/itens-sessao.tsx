@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogIn, LogOut } from "lucide-react";
+import { KeyRound, LogIn, LogOut } from "lucide-react";
 import { sair } from "@/app/auth/actions";
 import { permissoes, useSessao } from "@/components/sessao-provider";
 import { ITEM_CONFIGURACOES, ITEM_FINANCEIRO, type ItemNav } from "./itens";
@@ -42,6 +42,14 @@ export function BlocoConta({
         {sessao.email}
         {sessao.papel && <span className="block capitalize">{sessao.papel}</span>}
       </p>
+      <Link
+        href="/redefinir-senha"
+        onClick={aoNavegar}
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-black/5 dark:hover:bg-white/10"
+      >
+        <KeyRound className="size-4" />
+        Trocar senha
+      </Link>
       <form action={sair}>
         <button
           type="submit"

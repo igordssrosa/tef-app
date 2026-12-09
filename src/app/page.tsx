@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { listarJogosPublicos } from "@/lib/jogos/dados";
 import { listarArtilharia, listarEstatisticasTime } from "@/lib/estatisticas/dados";
 import { montarArtilharia, somarCampanha } from "@/lib/estatisticas/tipos";
-import { Escudo } from "@/components/escudo";
+import { Escudo, NomeClube } from "@/components/escudo";
 import { CartaoJogo } from "@/components/jogos/cartao-jogo";
 import { ResumoCampanha } from "@/components/jogos/resumo-campanha";
 import { ListaArtilharia } from "@/components/estatisticas/lista-artilharia";
@@ -39,7 +39,9 @@ export default async function Inicio() {
     <>
       <section className="flex flex-col items-center gap-2 bg-sidebar px-4 pt-6 pb-8 text-center text-sidebar-foreground md:pt-10">
         <Escudo className="size-20 text-xl" />
-        <h1 className="text-2xl font-bold tracking-tight">TEF Futebol Clube</h1>
+        <h1 className="text-2xl font-bold tracking-tight">
+          <NomeClube />
+        </h1>
         <p className="text-sm opacity-70">Central da Diretoria</p>
       </section>
 

@@ -1,10 +1,24 @@
+"use client";
+
+import Image from "next/image";
 import { cn } from "cn";
+import { useClube } from "@/components/clube-provider";
 
 /**
- * Escudo provisório do TEF (círculo com a sigla).
- * Na Fase 7 será trocado pelo escudo enviado em Configurações.
+ * Escudo do time. Mostra a imagem enviada em Configurações; enquanto não
+ * houver, um círculo azul com a sigla "TEF".
  */
 export function Escudo({ className }: { className?: string }) {
+  const { escudoUrl } = useClube();
+
+  if (escudoUrl) {
+    return (
+      <span aria-hidden className={cn("relative block size-10 shrink-0", className)}>
+        <Image src={escudoUrl} alt="" fill sizes="96px" className="object-contain" />
+      </span>
+    );
+  }
+
   return (
     <span
       aria-hidden
@@ -16,4 +30,9 @@ export function Escudo({ className }: { className?: string }) {
       TEF
     </span>
   );
+}
+
+/** Nome do time (configurável em Configurações). */
+export function NomeClube() {
+  return <>{useClube().nome}</>;
 }

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
-import { Escudo } from "@/components/escudo";
+import { Escudo, NomeClube } from "@/components/escudo";
 import { ITENS_PRINCIPAIS, ITENS_SECUNDARIOS, estaAtivo, type ItemNav } from "./itens";
 import { BlocoConta, ItensPrivados, LinkAreaDiretoria } from "./itens-sessao";
 
@@ -52,7 +52,9 @@ function MenuLateralBase({ pathname }: { pathname: string }) {
       <Link href="/" className="flex items-center gap-3 px-5 py-5">
         <Escudo />
         <span className="leading-tight">
-          <span className="block font-bold">TEF Futebol Clube</span>
+          <span className="block font-bold">
+            <NomeClube />
+          </span>
           <span className="block text-xs opacity-70">Central da Diretoria</span>
         </span>
       </Link>

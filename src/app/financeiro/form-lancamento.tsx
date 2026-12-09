@@ -20,7 +20,7 @@ import { Mensagem } from "@/components/mensagem";
 import { Campo, classeCampo, classeSelect } from "@/components/form/campos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, novoUuid } from "@/lib/utils";
 
 export type OpcaoJogo = { id: string; rotulo: string };
 
@@ -58,7 +58,7 @@ export function FormLancamento({
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   // O id do lançamento novo nasce aqui: se "Lançar" for tocado duas vezes,
   // o segundo envio tem o mesmo id e o banco recusa (não duplica).
-  const [novoId] = useState(() => crypto.randomUUID());
+  const [novoId] = useState(novoUuid);
 
   // Trocou entrada ↔ saída: se a categoria não existe no outro tipo, usa a primeira.
   function escolherTipo(novo: TipoLancamento) {

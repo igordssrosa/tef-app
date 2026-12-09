@@ -44,7 +44,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/financeiro">, "search
     <>
       <SeletorMes mes={mes} />
 
-      {podeEditar && <BotaoGerar key={mes} mes={mes} faltam={faltam} />}
+      {podeEditar && <BotaoGerar key={`gerar-${mes}`} mes={mes} faltam={faltam} />}
 
       {itens.length === 0 ? (
         <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
@@ -55,7 +55,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/financeiro">, "search
               : `As mensalidades de ${rotuloMes(mes)} ainda não foram geradas. Quem gera é o tesoureiro ou o admin.`}
         </p>
       ) : (
-        <ListaMensalidades key={mes} itens={itens} mes={mes} podeEditar={podeEditar} />
+        <ListaMensalidades key={`lista-${mes}`} itens={itens} mes={mes} podeEditar={podeEditar} />
       )}
 
       {!podeEditar && itens.length > 0 && (

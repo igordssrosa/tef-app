@@ -28,11 +28,11 @@ export function CartaoJogo({ jogo }: { jogo: JogoPublico }) {
   return (
     <Link
       href={`/jogos/${jogo.id}`}
-      className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50"
+      className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-muted/50"
     >
       <div className="flex w-12 shrink-0 flex-col items-center leading-tight">
         <span className="text-[11px] text-muted-foreground uppercase">{semana}</span>
-        <span className="text-xl font-bold">{dia}</span>
+        <span className="font-placar text-3xl">{dia}</span>
         <span className="text-[11px] text-muted-foreground uppercase">{mes}</span>
       </div>
 
@@ -50,8 +50,10 @@ export function CartaoJogo({ jogo }: { jogo: JogoPublico }) {
       <div className="flex shrink-0 items-center gap-2">
         {jogo.status === "realizado" && (
           <span className="flex flex-col items-end leading-tight">
-            <span className="text-lg font-bold tabular-nums">
-              {jogo.gols_pro} x {jogo.gols_contra}
+            <span className="font-placar text-3xl">
+              {jogo.gols_pro}
+              <span className="mx-1 text-xl text-muted-foreground">x</span>
+              {jogo.gols_contra}
             </span>
             {teveDisputa && (
               <span className="text-[11px] text-muted-foreground tabular-nums">

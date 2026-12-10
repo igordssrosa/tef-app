@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Nova competição" };
 export default function PaginaNovaCompeticao() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Nova competição</h1>
+      <h1 className="titulo-pagina">Nova competição</h1>
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>

@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Configurações" };
 export default function PaginaConfiguracoes() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Configurações</h1>
+      <h1 className="titulo-pagina">Configurações</h1>
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>

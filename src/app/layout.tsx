@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { getSessao } from "@/lib/sessao";
 import { SessaoProvider } from "@/components/sessao-provider";
 import { Escudo, NomeClube } from "@/components/escudo";
@@ -11,14 +11,15 @@ import { NavInferior } from "@/components/navegacao/nav-inferior";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+/*
+ * Archivo: uma família só, com largura variável (eixo "wdth").
+ * Normal nos textos; condensada e pesada nos placares, números e títulos
+ * (classe "font-placar", em globals.css), como no placar do estádio.
+ */
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} h-full antialiased`}
       // O script do tema muda a classe/estilo do <html> antes do React
       // carregar: avisa o React que essa diferença é esperada.
       suppressHydrationWarning
@@ -64,7 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <header className="flex items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground md:hidden">
                   <Link href="/" className="flex items-center gap-3">
                     <Escudo className="size-8 text-xs" />
-                    <span className="font-bold">
+                    <span className="font-placar text-xl">
                       <NomeClube />
                     </span>
                   </Link>

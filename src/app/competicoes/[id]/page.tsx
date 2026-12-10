@@ -82,7 +82,7 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
       <section className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold tracking-tight">{competicao.nome}</h1>
+            <h1 className="titulo-pagina">{competicao.nome}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               <BadgeStatusCompeticao status={competicao.status} />
               <Badge variant="outline">{competicao.temporada}</Badge>

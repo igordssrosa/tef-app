@@ -78,10 +78,18 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
                 aria-current={ativo ? "page" : undefined}
                 className={cn(
                   "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                  ativo ? "text-primary" : "text-muted-foreground",
+                  ativo ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                <Icone className="size-5" />
+                {/* Item ativo: o ícone ganha uma "pílula" azul atrás. */}
+                <span
+                  className={cn(
+                    "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                    ativo && "bg-primary/15 text-primary",
+                  )}
+                >
+                  <Icone className="size-5" />
+                </span>
                 {item.rotulo}
               </Link>
             </li>
@@ -93,10 +101,17 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
             <SheetTrigger
               className={cn(
                 "flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                maisAtivo ? "text-primary" : "text-muted-foreground",
+                maisAtivo ? "text-foreground" : "text-muted-foreground",
               )}
             >
-              <Menu className="size-5" />
+              <span
+                className={cn(
+                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                  maisAtivo && "bg-primary/15 text-primary",
+                )}
+              >
+                <Menu className="size-5" />
+              </span>
               Mais
             </SheetTrigger>
             <SheetContent side="bottom" className="rounded-t-2xl pb-[env(safe-area-inset-bottom)]">

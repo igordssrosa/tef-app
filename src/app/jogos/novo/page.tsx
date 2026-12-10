@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Novo jogo" };
 export default function PaginaNovoJogo({ searchParams }: PageProps<"/jogos/novo">) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Novo jogo</h1>
+      <h1 className="titulo-pagina">Novo jogo</h1>
       <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>

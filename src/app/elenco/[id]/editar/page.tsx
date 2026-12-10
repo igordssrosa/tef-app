@@ -33,7 +33,7 @@ async function Conteudo({
 
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">
+      <h1 className="titulo-pagina">
         Editar {nomeExibicao(membro)}
       </h1>
       <FormMembro

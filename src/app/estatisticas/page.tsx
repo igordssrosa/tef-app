@@ -32,8 +32,8 @@ export default async function PaginaEstatisticas() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">Estatísticas</h1>
+      <div className="flex items-end justify-between gap-2">
+        <h1 className="titulo-pagina">Estatísticas</h1>
         {/* Lê os filtros do endereço: só existe na hora da visita. */}
         <Suspense fallback={null}>
           <BaixarComFiltros

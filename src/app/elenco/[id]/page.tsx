@@ -89,7 +89,7 @@ async function Perfil({ params }: Pick<PageProps<"/elenco/[id]">, "params">) {
         </div>
 
         <div className="flex flex-1 flex-col items-center gap-2 text-center sm:items-start sm:text-left">
-          <h1 className="text-2xl font-bold tracking-tight">{nome}</h1>
+          <h1 className="titulo-pagina">{nome}</h1>
           {membro.apelido && membro.apelido !== membro.nome && (
             <p className="-mt-2 text-sm text-muted-foreground">{membro.nome}</p>
           )}

@@ -17,8 +17,8 @@ export default async function PaginaElenco() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 md:p-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">Elenco</h1>
+      <div className="flex items-end justify-between gap-2">
+        <h1 className="titulo-pagina">Elenco</h1>
         <SoDiretoria>
           <Button nativeButton={false} render={<Link href="/elenco/novo" />}>
             <Plus />

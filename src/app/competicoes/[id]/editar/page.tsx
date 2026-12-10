@@ -16,7 +16,7 @@ export default function PaginaEditarCompeticao({
 }: PageProps<"/competicoes/[id]/editar">) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Editar competição</h1>
+      <h1 className="titulo-pagina">Editar competição</h1>
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>

@@ -149,8 +149,8 @@ async function Caixa({ mes, podeEditar }: { mes: string; podeEditar: boolean }) 
 
 function Titulo({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex min-h-9 items-center justify-between gap-2">
-      <h1 className="text-2xl font-bold tracking-tight">Financeiro</h1>
+    <div className="flex min-h-9 items-end justify-between gap-2">
+      <h1 className="titulo-pagina">Financeiro</h1>
       {children}
     </div>
   );

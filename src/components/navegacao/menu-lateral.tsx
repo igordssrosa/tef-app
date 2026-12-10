@@ -36,10 +36,12 @@ function MenuLateralBase({ pathname }: { pathname: string }) {
         href={item.href}
         aria-current={ativo ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          // Marcador azul à esquerda no item ativo (como a faixa de capitão).
+          "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+          "before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-sidebar-primary before:opacity-0",
           ativo
-            ? "bg-sidebar-primary text-sidebar-primary-foreground"
-            : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+            ? "bg-sidebar-accent text-sidebar-foreground before:opacity-100"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
         )}
       >
         <Icone className="size-4" />
@@ -50,10 +52,10 @@ function MenuLateralBase({ pathname }: { pathname: string }) {
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
-      <Link href="/" className="flex items-center gap-3 px-5 py-5">
-        <Escudo />
+      <Link href="/" className="flex items-center gap-3 px-5 pt-6 pb-7">
+        <Escudo className="size-11" />
         <span className="leading-tight">
-          <span className="block font-bold">
+          <span className="font-placar block text-xl">
             <NomeClube />
           </span>
           <span className="block text-xs opacity-70">Central da Diretoria</span>

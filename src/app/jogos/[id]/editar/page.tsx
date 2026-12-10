@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Editar jogo" };
 export default function PaginaEditarJogo({ params }: PageProps<"/jogos/[id]/editar">) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Editar jogo</h1>
+      <h1 className="titulo-pagina">Editar jogo</h1>
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>

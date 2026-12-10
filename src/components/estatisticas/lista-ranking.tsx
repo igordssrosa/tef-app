@@ -49,7 +49,7 @@ export function ListaRanking({
   const [singular, plural] = UNIDADE[tipo];
 
   return (
-    <ol className="flex flex-col divide-y rounded-xl border bg-card">
+    <ol className="flex flex-col divide-y rounded-2xl border bg-card">
       {lista.map((a) => {
         const nome = nomeExibicao(a);
         const lider = a.posicao === 1;
@@ -61,8 +61,8 @@ export function ListaRanking({
             >
               <span
                 className={cn(
-                  "w-6 shrink-0 text-center text-sm font-bold tabular-nums text-muted-foreground",
-                  lider && "text-primary",
+                  "font-placar w-7 shrink-0 text-center text-2xl text-muted-foreground",
+                  lider && "text-ouro",
                 )}
               >
                 {a.posicao}º
@@ -71,7 +71,7 @@ export function ListaRanking({
                 url={a.foto_url}
                 nome={a.nome}
                 sizes="40px"
-                className={cn("size-10 shrink-0 rounded-full", lider && "ring-2 ring-primary")}
+                className={cn("size-10 shrink-0 rounded-full", lider && "ring-2 ring-ouro ring-offset-2 ring-offset-card")}
               />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate font-semibold">
@@ -83,13 +83,13 @@ export function ListaRanking({
                 {/* Barrinha proporcional ao total do líder. */}
                 <span aria-hidden className="h-1.5 w-full rounded-full bg-muted">
                   <span
-                    className="block h-full rounded-full bg-primary"
+                    className={cn("block h-full rounded-full", lider ? "bg-ouro" : "bg-primary")}
                     style={{ width: `${(a.total / maximo) * 100}%` }}
                   />
                 </span>
               </div>
               <span className="flex shrink-0 flex-col items-end leading-tight">
-                <span className="text-xl font-bold tabular-nums">{a.total}</span>
+                <span className="font-placar text-3xl">{a.total}</span>
                 <span className="text-[11px] text-muted-foreground">{a.total === 1 ? singular : plural}</span>
               </span>
             </Link>

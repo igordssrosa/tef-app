@@ -23,8 +23,8 @@ export default async function PaginaCompeticoes() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">Competições</h1>
+      <div className="flex items-end justify-between gap-2">
+        <h1 className="titulo-pagina">Competições</h1>
         <SoDiretoria>
           <Button nativeButton={false} render={<Link href="/competicoes/novo" />}>
             <Plus />

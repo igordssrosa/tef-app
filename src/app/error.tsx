@@ -16,9 +16,11 @@ export default function Erro({ error, retry }: { error: unknown; retry: () => vo
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-      <TriangleAlert className="size-10 text-destructive" />
-      <h1 className="text-xl font-bold">Algo deu errado</h1>
-      <p className="text-sm text-muted-foreground">
+      <span className="grid size-14 place-items-center rounded-full bg-destructive/10 text-destructive">
+        <TriangleAlert className="size-6" />
+      </span>
+      <h1 className="text-2xl font-semibold tracking-tight">Algo deu errado</h1>
+      <p className="text-sm text-balance text-muted-foreground">
         Não foi possível carregar esta tela. Confira a internet e tente de novo. Se continuar,
         avise o admin.
       </p>

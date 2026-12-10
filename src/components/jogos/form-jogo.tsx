@@ -299,7 +299,7 @@ function Placar({
           id={pro}
           inputMode="numeric"
           maxLength={2}
-          className="h-12 w-16 text-center text-lg font-bold"
+          className="h-12 w-16 text-center text-2xl font-light tabular-nums md:text-2xl"
           {...registrar(pro)}
         />
         <span className="text-muted-foreground">x</span>
@@ -308,7 +308,7 @@ function Placar({
           inputMode="numeric"
           maxLength={2}
           aria-label={`${rotulo}: adversário`}
-          className="h-12 w-16 text-center text-lg font-bold"
+          className="h-12 w-16 text-center text-2xl font-light tabular-nums md:text-2xl"
           {...registrar(contra)}
         />
         <span className="text-sm text-muted-foreground">Adversário</span>

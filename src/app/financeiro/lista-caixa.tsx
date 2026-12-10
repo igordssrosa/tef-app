@@ -39,7 +39,7 @@ export function ListaCaixa({
   const vazio = lancamentos.length === 0 && resumo.mensalidades.quantidade === 0;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {podeEditar && (
         <Button className="h-12 text-base" onClick={() => setAberto("novo")}>
           <Plus />
@@ -48,17 +48,17 @@ export function ListaCaixa({
       )}
 
       {vazio ? (
-        <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           Nada entrou nem saiu em {rotuloMes(mes)}.
           {podeEditar && " Toque em “+ Lançamento” para registrar um gasto ou uma entrada."}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-xl border">
+        <ul className="flex flex-col divide-y">
           {resumo.mensalidades.quantidade > 0 && (
             <li>
-              <div className="flex items-center gap-3 px-3 py-2.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sucesso/15 text-sucesso">
-                  <Users className="size-5" />
+              <div className="flex items-center gap-3 py-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sucesso/10 text-sucesso">
+                  <Users className="size-[18px]" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">Mensalidades recebidas</span>
@@ -68,7 +68,7 @@ export function ListaCaixa({
                     (de qualquer mês de cobrança)
                   </span>
                 </span>
-                <span className="shrink-0 font-semibold text-sucesso tabular-nums">
+                <span className="shrink-0 font-medium text-sucesso tabular-nums">
                   +{formatarReais(resumo.mensalidades.total)}
                 </span>
               </div>
@@ -80,13 +80,13 @@ export function ListaCaixa({
                 <button
                   type="button"
                   onClick={() => setAberto(l.id)}
-                  className="flex w-full items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50"
+                  className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-muted/60"
                   aria-label={`Editar lançamento de ${formatarReais(l.valor)}`}
                 >
                   <ConteudoLancamento l={l} />
                 </button>
               ) : (
-                <div className="flex items-center gap-3 px-3 py-2.5">
+                <div className="flex items-center gap-3 py-3">
                   <ConteudoLancamento l={l} />
                   {l.comprovante_url && (
                     <a

@@ -37,7 +37,7 @@ export const metadata: Metadata = { title: "Financeiro" };
 // O banco (RLS) só entrega mensalidades para a diretoria.
 export default function PaginaFinanceiro({ searchParams }: PageProps<"/financeiro">) {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
       <Suspense
         fallback={
           <>
@@ -94,7 +94,7 @@ async function Mensalidades({ mes, podeEditar }: { mes: string; podeEditar: bool
       {podeEditar && <BotaoGerar key={`gerar-${mes}`} mes={mes} faltam={faltam} />}
 
       {itens.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           {faltam === 0
             ? "Nenhum jogador ativo no elenco para cobrar."
             : podeEditar
@@ -163,15 +163,15 @@ function Abas({ mes, aba }: { mes: string; aba: Aba }) {
     { valor: "caixa" as const, rotulo: "Caixa", icone: Landmark },
   ];
   return (
-    <nav className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" aria-label="Seções do financeiro">
+    <nav className="grid h-12 grid-cols-2 gap-1 rounded-xl bg-muted p-1" aria-label="Seções do financeiro">
       {abas.map(({ valor, rotulo, icone: Icone }) => (
         <Link
           key={valor}
           href={enderecoFinanceiro(mes, valor)}
           aria-current={aba === valor ? "page" : undefined}
           className={cn(
-            "flex h-10 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors [&_svg]:size-4",
-            aba === valor ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+            "flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors [&_svg]:size-4",
+            aba === valor ? "bg-background shadow-sm dark:bg-input/40" : "text-muted-foreground hover:text-foreground",
           )}
         >
           <Icone />
@@ -186,7 +186,7 @@ function Abas({ mes, aba }: { mes: string; aba: Aba }) {
 function SeletorMes({ mes, aba }: { mes: string; aba: Aba }) {
   const atual = mesAtual();
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border p-1">
+    <div className="-my-2 flex items-center justify-between gap-2">
       <Button
         variant="ghost"
         className="size-11"
@@ -197,9 +197,9 @@ function SeletorMes({ mes, aba }: { mes: string; aba: Aba }) {
         <ChevronLeft />
       </Button>
       <div className="flex flex-col items-center">
-        <span className="font-semibold first-letter:uppercase">{rotuloMes(mes)}</span>
+        <span className="text-lg font-semibold tracking-tight first-letter:uppercase">{rotuloMes(mes)}</span>
         {mes !== atual && (
-          <Link href={enderecoFinanceiro(atual, aba)} className="text-xs text-primary hover:underline">
+          <Link href={enderecoFinanceiro(atual, aba)} className="text-xs text-muted-foreground hover:text-foreground hover:underline">
             Voltar para o mês atual
           </Link>
         )}

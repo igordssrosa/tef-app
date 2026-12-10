@@ -155,6 +155,22 @@ segunda tabela, "Quem ainda não pagou", para mandar no grupo.
 
 ---
 
+# Ajuste: novo visual e escudo dos adversários (10/12/2026)
+
+Pedido depois do fim do plano. Visual "minimalista e elegante" em todo o app, em quatro
+etapas (um commit cada): base, menus e Início; Jogos e Competições; Elenco (só lista),
+perfil e Estatísticas; Financeiro, Configurações, formulários, login e telas de erro.
+Fonte Inter Tight, fundo neutro, azul só no principal, números grandes em traço fino,
+listas com divisórias em vez de cartões.
+
+Junto veio o **escudo dos adversários** (migration `0015_escudos_adversarios.sql`, bucket
+`escudos-adversarios`): tela `/adversarios` com retrospecto, criar e editar com foto do
+escudo; o escudo aparece em jogos, placar e listas (iniciais quando não tem imagem).
+
+**Concluído.**
+
+---
+
 # Ideias não implementadas
 
 Decisão de 10/12/2026: o app ficou completo na Fase 11. O que segue é só registro das

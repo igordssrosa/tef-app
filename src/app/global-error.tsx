@@ -17,11 +17,12 @@ export default function ErroGeral({ retry }: { error: unknown; retry: () => void
           margin: 0,
           padding: 24,
           textAlign: "center",
-          color: "#111b1e",
+          color: "#0b0e10",
+          background: "#fafaf9",
         }}
       >
         <div>
-          <h1 style={{ fontSize: 20 }}>Algo deu errado</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 600, letterSpacing: "-0.02em" }}>Algo deu errado</h1>
           <p style={{ color: "#555" }}>Confira a internet e tente de novo.</p>
           <button
             onClick={() => retry()}
@@ -29,7 +30,7 @@ export default function ErroGeral({ retry }: { error: unknown; retry: () => void
               marginTop: 12,
               padding: "12px 20px",
               border: 0,
-              borderRadius: 8,
+              borderRadius: 10,
               background: "#1157af",
               color: "#fff",
               fontSize: 16,

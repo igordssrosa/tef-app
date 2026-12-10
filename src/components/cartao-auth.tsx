@@ -1,13 +1,10 @@
 import { Escudo } from "@/components/escudo";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
-/** Moldura das telas de login, esqueci a senha e redefinir senha. */
+/**
+ * Moldura das telas de login, esqueci a senha e redefinir senha:
+ * escudo, título e o formulário, centralizados e sem caixa em volta
+ * (no computador ganha uma borda fina para não "flutuar" na tela larga).
+ */
 export function CartaoAuth({
   titulo,
   descricao,
@@ -19,14 +16,14 @@ export function CartaoAuth({
 }) {
   return (
     <div className="flex flex-1 items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
-          <Escudo className="mx-auto mb-2 size-14 text-base" />
-          <CardTitle className="text-xl">{titulo}</CardTitle>
-          {descricao && <CardDescription>{descricao}</CardDescription>}
-        </CardHeader>
-        <CardContent>{children}</CardContent>
-      </Card>
+      <div className="flex w-full max-w-sm flex-col gap-8 md:rounded-3xl md:border md:p-8">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Escudo className="size-14 text-base" />
+          <h1 className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">{titulo}</h1>
+          {descricao && <p className="text-sm text-balance text-muted-foreground">{descricao}</p>}
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

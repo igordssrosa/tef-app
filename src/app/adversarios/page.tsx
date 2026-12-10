@@ -46,7 +46,7 @@ export default async function PaginaAdversarios() {
       </div>
 
       {adversarios.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           <Shield className="size-4 shrink-0" />
           Nenhum adversário cadastrado ainda.
         </p>

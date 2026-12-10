@@ -12,19 +12,24 @@ import {
   type Saldo,
 } from "@/lib/caixa/tipos";
 import { cn } from "@/lib/utils";
+import { Dinheiro, NumeroResumo } from "./resumo-mes";
 
 /*
  * Peças visuais do caixa (sem estado): usadas na aba Caixa do
  * Financeiro, no Início e no detalhe do jogo.
  */
 
-/** Saldo de todo o histórico, em destaque. */
+/** Saldo de todo o histórico, em destaque (número grande, sem caixa). */
 export function CartaoSaldo({ saldo }: { saldo: Saldo }) {
   return (
-    <section className="flex flex-col gap-1 rounded-2xl bg-foreground p-5 text-background">
-      <h2 className="text-sm text-background/70">Saldo do caixa</h2>
-      <p className="text-3xl font-black tabular-nums">{formatarReais(saldo.saldo)}</p>
-      <p className="text-xs text-background/70">
+    <section className="flex flex-col gap-2">
+      <h2 className="rotulo">Saldo do caixa</h2>
+      <p
+        className={cn("font-numero text-6xl md:text-7xl", saldo.saldo < 0 && "text-destructive")}
+      >
+        <Dinheiro valor={saldo.saldo} />
+      </p>
+      <p className="text-sm text-muted-foreground">
         Entrou {formatarReais(saldo.entradas)} · saiu {formatarReais(saldo.saidas)} desde o começo
       </p>
     </section>
@@ -34,28 +39,19 @@ export function CartaoSaldo({ saldo }: { saldo: Saldo }) {
 /** Entradas, saídas e resultado do mês. */
 export function ResumoCaixaMes({ resumo }: { resumo: ResumoCaixa }) {
   return (
-    <dl className="grid grid-cols-3 gap-2">
-      <Numero rotulo="Entradas" valor={formatarReais(resumo.entradas)} cor="text-sucesso" />
-      <Numero
+    <dl className="grid grid-cols-3 gap-3 border-t pt-4">
+      <NumeroResumo rotulo="Entradas" valor={<Dinheiro valor={resumo.entradas} />} ponto="bg-sucesso" />
+      <NumeroResumo
         rotulo="Saídas"
-        valor={formatarReais(resumo.saidas)}
-        cor={resumo.saidas > 0 ? "text-destructive" : undefined}
+        valor={<Dinheiro valor={resumo.saidas} />}
+        ponto={resumo.saidas > 0 ? "bg-destructive" : undefined}
       />
-      <Numero
-        rotulo="Resultado"
-        valor={formatarReais(resumo.resultado)}
-        cor={resumo.resultado < 0 ? "text-destructive" : resumo.resultado > 0 ? "text-sucesso" : undefined}
+      <NumeroResumo
+        rotulo="Resultado do mês"
+        valor={<Dinheiro valor={resumo.resultado} sinal />}
+        ponto={resumo.resultado < 0 ? "bg-destructive" : resumo.resultado > 0 ? "bg-sucesso" : undefined}
       />
     </dl>
-  );
-}
-
-function Numero({ rotulo, valor, cor }: { rotulo: string; valor: string; cor?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-xl border bg-card p-3">
-      <dt className="text-xs leading-tight text-muted-foreground">{rotulo}</dt>
-      <dd className={cn("text-base font-bold tabular-nums sm:text-xl", cor)}>{valor}</dd>
-    </div>
   );
 }
 
@@ -70,9 +66,9 @@ export function SaidasPorCategoria({ resumo }: { resumo: ResumoCaixa }) {
   const maior = itens[0].total;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <h2 className="text-sm font-semibold">Para onde foi o dinheiro</h2>
-      <ul className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-4">
+      <h2 className="text-[15px] font-semibold tracking-tight">Para onde foi o dinheiro</h2>
+      <ul className="flex flex-col gap-3.5">
         {itens.map((i) => {
           const parte = resumo.saidas > 0 ? Math.round((i.total / resumo.saidas) * 100) : 0;
           return (
@@ -80,13 +76,13 @@ export function SaidasPorCategoria({ resumo }: { resumo: ResumoCaixa }) {
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span>{ROTULO_CATEGORIA[i.categoria]}</span>
                 <span className="tabular-nums">
-                  <span className="font-semibold">{formatarReais(i.total)}</span>
+                  <span className="font-medium">{formatarReais(i.total)}</span>
                   <span className="ml-1.5 text-xs text-muted-foreground">{parte}%</span>
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
                 <div
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-full bg-foreground/70"
                   style={{ width: `${Math.max((i.total / maior) * 100, 2)}%` }}
                 />
               </div>
@@ -107,11 +103,11 @@ export function ConteudoLancamento({ l }: { l: Pick<Lancamento, "tipo" | "catego
       <span
         className={cn(
           "grid size-10 shrink-0 place-items-center rounded-full",
-          entrada ? "bg-sucesso/15 text-sucesso" : "bg-destructive/10 text-destructive",
+          entrada ? "bg-sucesso/10 text-sucesso" : "bg-muted text-muted-foreground",
         )}
         aria-label={entrada ? "Entrada" : "Saída"}
       >
-        <Icone className="size-5" />
+        <Icone className="size-[18px]" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-left">
         <span className="truncate font-medium">{l.descricao || ROTULO_CATEGORIA[l.categoria]}</span>
@@ -120,7 +116,7 @@ export function ConteudoLancamento({ l }: { l: Pick<Lancamento, "tipo" | "catego
           {l.comprovante_path && <Paperclip className="size-3 shrink-0" aria-label="Com comprovante" />}
         </span>
       </span>
-      <span className={cn("shrink-0 font-semibold tabular-nums", entrada ? "text-sucesso" : "text-destructive")}>
+      <span className={cn("shrink-0 font-medium tabular-nums", entrada ? "text-sucesso" : "text-foreground")}>
         {entrada ? "+" : "−"}
         {formatarReais(l.valor)}
       </span>

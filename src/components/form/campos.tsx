@@ -24,10 +24,10 @@ export function Secao({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-xl border p-4">
-      <legend className="px-1 text-sm font-semibold">
+    <fieldset className="flex flex-col gap-4 rounded-2xl border p-4 md:p-5">
+      <legend className="px-1.5 text-[15px] font-semibold tracking-tight">
         {titulo}
-        {dica && <span className="ml-2 font-normal text-muted-foreground">{dica}</span>}
+        {dica && <span className="ml-2 text-sm font-normal tracking-normal text-muted-foreground">{dica}</span>}
       </legend>
       {children}
     </fieldset>

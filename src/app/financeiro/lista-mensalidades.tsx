@@ -121,7 +121,7 @@ export function ListaMensalidades({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <ResumoMes totais={totais} />
       <Mensagem erro={erro} />
 
@@ -141,8 +141,12 @@ export function ListaMensalidades({
               role="tab"
               aria-selected={filtro === f.valor}
               size="sm"
-              variant={filtro === f.valor ? "default" : "outline"}
-              className="h-9 shrink-0 rounded-full"
+              variant="outline"
+              className={cn(
+                "h-9 shrink-0 rounded-full px-3.5",
+                filtro === f.valor &&
+                  "border-foreground bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:border-foreground dark:bg-foreground dark:hover:bg-foreground/90",
+              )}
               onClick={() => setFiltro(f.valor)}
             >
               {f.rotulo}
@@ -153,11 +157,11 @@ export function ListaMensalidades({
       </div>
 
       {visiveis.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           {filtro === "devendo" ? "Ninguém devendo neste mês. 🎉" : "Ninguém nesta situação."}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-xl border">
+        <ul className="flex flex-col divide-y">
           {visiveis.map((m) => (
             <Linha key={m.id} m={m} podeEditar={podeEditar} onAbrir={() => setAbertaId(m.id)} />
           ))}
@@ -184,7 +188,7 @@ function Linha({
 }) {
   const nome = nomeExibicao(m);
   return (
-    <li className="flex items-center gap-3 px-3 py-2">
+    <li className="flex items-center gap-3 py-2.5">
       <FotoMembro url={m.foto_url} nome={nome} sizes="40px" className="size-10 shrink-0 rounded-full" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Link href={`/elenco/${m.membro_id}`} className="truncate font-medium hover:underline">

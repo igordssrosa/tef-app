@@ -79,10 +79,10 @@ export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, co
   const temFiltro = !!(f.temporada || f.tipo || f.competicao);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <div className="flex flex-col gap-10">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Filtro rotulo="Temporada" valor={f.temporada} onChange={(v) => mudarFiltro("temporada", v)}>
-          <option value="">Todas as temporadas</option>
+          <option value="">Temporada</option>
           {temporadas.map((t) => (
             <option key={t} value={t}>
               {t}
@@ -90,7 +90,7 @@ export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, co
           ))}
         </Filtro>
         <Filtro rotulo="Tipo" valor={f.tipo} onChange={(v) => mudarFiltro("tipo", v)}>
-          <option value="">Todos os tipos</option>
+          <option value="">Tipo</option>
           {TIPOS_JOGO.map((t) => (
             <option key={t} value={t}>
               {ROTULO_TIPO_JOGO[t]}s
@@ -103,7 +103,7 @@ export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, co
           onChange={(v) => mudarFiltro("competicao", v)}
           desabilitado={f.tipo === "amistoso"}
         >
-          <option value="">Todas as competições</option>
+          <option value="">Competição</option>
           {competicoesDaTemporada.map((c) => (
             <option key={c.id} value={c.id}>
               {c.nome}
@@ -114,7 +114,7 @@ export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, co
       </div>
 
       {campanha.jogos === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           <BarChart3 className="size-4 shrink-0" />
           {temFiltro
             ? "Nenhum jogo realizado com esses filtros."
@@ -143,7 +143,7 @@ export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, co
           </Secao>
 
           <Secao titulo="Destaques">
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <CartaoGoleada
                 titulo="Maior goleada aplicada"
                 icone={<TrendingUp className="size-4 text-vitoria" />}
@@ -178,8 +178,8 @@ export function PainelEstatisticas({ linhas, artilharia, assistencias, jogos, co
 
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold text-muted-foreground">{titulo}</h2>
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[15px] font-semibold tracking-tight">{titulo}</h2>
       {children}
     </section>
   );
@@ -205,9 +205,9 @@ function Cartao({
       {children}
     </>
   );
-  const classe = "flex flex-col gap-1 rounded-xl border bg-card p-3";
+  const classe = "flex flex-col gap-1.5 rounded-2xl border p-4";
   return href ? (
-    <Link href={href} className={`${classe} transition-colors hover:bg-muted/50`}>
+    <Link href={href} className={`${classe} transition-colors hover:bg-muted/40`}>
       {conteudo}
     </Link>
   ) : (
@@ -233,8 +233,11 @@ function CartaoGoleada({
   }
   return (
     <Cartao titulo={titulo} icone={icone} href={`/jogos/${jogo.id}`}>
-      <span className="text-lg font-bold tabular-nums">
-        TEF {jogo.gols_pro} x {jogo.gols_contra} {jogo.adversario_nome}
+      <span className="flex items-baseline gap-2">
+        <span className="font-numero text-3xl">
+          {jogo.gols_pro}–{jogo.gols_contra}
+        </span>
+        <span className="truncate text-sm font-medium">{jogo.adversario_nome}</span>
       </span>
       <span className="text-xs text-muted-foreground">{dataNumerica(jogo.data)}</span>
     </Cartao>
@@ -253,7 +256,7 @@ function CartaoSequencia({
   const { jogos, primeiro, ultimo } = sequencia;
   return (
     <Cartao titulo={titulo} icone={icone}>
-      <span className="text-lg font-bold">
+      <span className="text-lg font-medium tracking-tight">
         {jogos === 0
           ? "Perdeu o último jogo"
           : `${jogos} ${jogos === 1 ? "jogo" : "jogos"} sem perder`}
@@ -271,29 +274,29 @@ function CartaoSequencia({
 
 function TabelaRetrospecto({ linhas }: { linhas: Retrospecto[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-xs text-muted-foreground">
-            <th className="p-2 pl-3 text-left font-medium">Adversário</th>
+            <th className="p-2 pl-0 text-left font-medium">Adversário</th>
             <th className="p-2 font-medium" title="Jogos">J</th>
             <th className="p-2 font-medium" title="Vitórias">V</th>
             <th className="p-2 font-medium" title="Empates">E</th>
             <th className="p-2 font-medium" title="Derrotas">D</th>
             <th className="p-2 font-medium" title="Gols pró">GP</th>
-            <th className="p-2 pr-3 font-medium" title="Gols contra">GC</th>
+            <th className="p-2 pr-0 font-medium" title="Gols contra">GC</th>
           </tr>
         </thead>
         <tbody className="divide-y">
           {linhas.map((r) => (
             <tr key={r.adversario_id} className="text-center tabular-nums">
-              <td className="max-w-40 truncate p-2 pl-3 text-left font-medium">{r.adversario_nome}</td>
+              <td className="max-w-40 truncate p-2 pl-0 text-left font-medium">{r.adversario_nome}</td>
               <td className="p-2">{r.jogos}</td>
               <td className="p-2 text-vitoria">{r.v}</td>
               <td className="p-2 text-muted-foreground">{r.e}</td>
               <td className="p-2 text-derrota">{r.d}</td>
               <td className="p-2">{r.gp}</td>
-              <td className="p-2 pr-3">{r.gc}</td>
+              <td className="p-2 pr-0">{r.gc}</td>
             </tr>
           ))}
         </tbody>

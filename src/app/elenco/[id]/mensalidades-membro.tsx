@@ -24,10 +24,10 @@ export async function MensalidadesMembro({ id, ehJogador }: { id: string; ehJoga
   const totalDevendo = devendo.reduce((soma, m) => soma + m.valor, 0);
 
   return (
-    <section id="mensalidades" className="flex scroll-mt-4 flex-col gap-3 rounded-xl border bg-card p-4">
+    <section id="mensalidades" className="flex scroll-mt-20 flex-col gap-3 rounded-2xl border p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">Mensalidades</h2>
-        <Link href="/financeiro" className="text-xs font-medium text-primary hover:underline">
+        <h2 className="text-[15px] font-semibold tracking-tight">Mensalidades</h2>
+        <Link href="/financeiro" className="text-xs text-muted-foreground hover:text-foreground">
           Financeiro
         </Link>
       </div>

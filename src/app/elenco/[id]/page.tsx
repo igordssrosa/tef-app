@@ -12,7 +12,6 @@ import {
 import { FotoMembro } from "@/components/membros/foto-membro";
 import { SoDiretoria } from "@/components/so-diretoria";
 import { Carregando } from "@/components/carregando";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DadosPessoais } from "./dados-pessoais";
 import { MensalidadesMembro } from "./mensalidades-membro";
@@ -48,7 +47,7 @@ export async function generateMetadata({
 export default function PaginaMembro({ params }: PageProps<"/elenco/[id]">) {
   // O id só é conhecido na hora da visita: lido dentro de <Suspense>.
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-8">
       <Link
         href="/elenco"
         className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -72,53 +71,50 @@ async function Perfil({ params }: Pick<PageProps<"/elenco/[id]">, "params">) {
 
   return (
     <>
-      <section className="flex flex-col items-center gap-4 sm:flex-row sm:items-end">
-        <div className="relative w-48 shrink-0 sm:w-40">
-          <FotoMembro
-            url={membro.foto_url}
-            nome={nome}
-            sizes="192px"
-            prioridade
-            className={`rounded-2xl ${membro.ativo ? "" : "grayscale"}`}
-          />
+      <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
+        <FotoMembro
+          url={membro.foto_url}
+          nome={nome}
+          sizes="176px"
+          prioridade
+          className={`w-40 shrink-0 rounded-3xl sm:w-44 ${membro.ativo ? "" : "grayscale"}`}
+        />
+
+        <div className="flex flex-1 items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="titulo-pagina">{nome}</h1>
+            {membro.apelido && membro.apelido !== membro.nome && (
+              <p className="text-sm text-muted-foreground">{membro.nome}</p>
+            )}
+            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+              {[
+                membro.eh_jogador && (membro.posicao ? ROTULO_POSICAO[membro.posicao] : "Jogador"),
+                membro.eh_diretor && (membro.cargo_diretoria || "Diretoria"),
+                !membro.ativo && "Inativo",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
           {membro.numero_camisa !== null && membro.eh_jogador && (
-            <span className="absolute -right-2 -bottom-2 flex size-12 items-center justify-center rounded-full border-4 border-background bg-foreground text-lg font-bold text-background">
+            <span className="font-numero shrink-0 text-7xl text-foreground/80" aria-label={`Camisa ${membro.numero_camisa}`}>
               {membro.numero_camisa}
             </span>
           )}
         </div>
-
-        <div className="flex flex-1 flex-col items-center gap-2 text-center sm:items-start sm:text-left">
-          <h1 className="titulo-pagina">{nome}</h1>
-          {membro.apelido && membro.apelido !== membro.nome && (
-            <p className="-mt-2 text-sm text-muted-foreground">{membro.nome}</p>
-          )}
-          <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
-            {membro.eh_jogador && (
-              <Badge>
-                {membro.posicao ? ROTULO_POSICAO[membro.posicao] : "Jogador"}
-              </Badge>
-            )}
-            {membro.eh_diretor && (
-              <Badge variant="secondary">
-                {membro.cargo_diretoria || "Diretoria"}
-              </Badge>
-            )}
-            {!membro.ativo && <Badge variant="outline">Inativo</Badge>}
-          </div>
-        </div>
-
-        <SoDiretoria>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href={`/elenco/${membro.id}/editar`} />}
-          >
-            <Pencil />
-            Editar
-          </Button>
-        </SoDiretoria>
       </section>
+
+      <SoDiretoria>
+        <Button
+          variant="outline"
+          className="h-10 w-full sm:w-fit"
+          nativeButton={false}
+          render={<Link href={`/elenco/${membro.id}/editar`} />}
+        >
+          <Pencil />
+          Editar
+        </Button>
+      </SoDiretoria>
 
       {/* Só a diretoria logada vê (e o banco só entrega para ela). */}
       <SoDiretoria>
@@ -168,9 +164,9 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Pelo TEF</h2>
+      <h2 className="text-[15px] font-semibold tracking-tight">Pelo TEF</h2>
 
-      <div className="grid grid-cols-4 divide-x rounded-xl border py-3 text-center">
+      <div className="grid grid-cols-4 border-y py-5">
         <Numero valor={total.jogos} rotulo={total.jogos === 1 ? "jogo" : "jogos"} />
         <Numero valor={total.gols} rotulo={total.gols === 1 ? "gol" : "gols"} />
         <Numero valor={total.assistencias} rotulo="assist." />
@@ -178,25 +174,25 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
       </div>
 
       {temporadas.length > 1 && (
-        <div className="overflow-x-auto rounded-xl border">
+        <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-xs text-muted-foreground">
-                <th className="p-2 pl-3 text-left font-medium">Temporada</th>
+                <th className="p-2 pl-0 text-left font-medium">Temporada</th>
                 <th className="p-2 font-medium" title="Jogos disputados">J</th>
                 <th className="p-2 font-medium" title="Gols">G</th>
                 <th className="p-2 font-medium" title="Assistências">A</th>
-                <th className="p-2 pr-3 font-medium" title="Média de gols por jogo">Média</th>
+                <th className="p-2 pr-0 text-right font-medium" title="Média de gols por jogo">Média</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {temporadas.map(([ano, n]) => (
                 <tr key={ano} className="text-center tabular-nums">
-                  <td className="p-2 pl-3 text-left font-medium">{ano}</td>
+                  <td className="p-2 pl-0 text-left font-medium">{ano}</td>
                   <td className="p-2">{n.jogos}</td>
                   <td className="p-2">{n.gols}</td>
                   <td className="p-2">{n.assistencias}</td>
-                  <td className="p-2 pr-3">{media(n)}</td>
+                  <td className="p-2 pr-0 text-right">{media(n)}</td>
                 </tr>
               ))}
             </tbody>
@@ -205,7 +201,7 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
       )}
 
       {participacoes.length > 0 && (
-        <ul className="flex flex-col divide-y rounded-xl border">
+        <ul className="flex flex-col divide-y">
           {participacoes.map(({ jogo, gols, assistencias }) => {
             const detalhes = ordenarGols(gols).map(detalheGol).filter(Boolean).join(" · ");
             const resumo = [
@@ -218,7 +214,7 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
               <li key={jogo.id}>
                 <Link
                   href={`/jogos/${jogo.id}`}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
+                  className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-muted/60"
                 >
                   {jogo.resultado && <BadgeResultado resultado={jogo.resultado} />}
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -229,7 +225,7 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
                       {detalhes && ` · ${detalhes}`}
                     </span>
                   </div>
-                  <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{resumo}</span>
+                  <span className="shrink-0 text-right text-sm font-medium tabular-nums">{resumo}</span>
                 </Link>
               </li>
             );
@@ -238,7 +234,7 @@ async function GolsDoMembro({ membro }: { membro: MembroPublico }) {
       )}
 
       {total.jogos === 0 && participacoes.length === 0 && (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
           Ainda sem jogos registrados pelo TEF.
         </p>
       )}
@@ -254,8 +250,8 @@ function media({ jogos, gols }: Numeros) {
 
 function Numero({ valor, rotulo }: { valor: number | string; rotulo: string }) {
   return (
-    <div className="flex flex-col px-1">
-      <span className="text-2xl font-black tabular-nums sm:text-3xl">{valor}</span>
+    <div className="flex flex-col gap-1.5">
+      <span className="font-numero text-4xl sm:text-5xl">{valor}</span>
       <span className="text-xs text-muted-foreground">{rotulo}</span>
     </div>
   );

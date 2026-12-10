@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { iniciais } from "@/lib/membros/tipos";
 
 /**
- * Foto quadrada do membro. Sem foto, mostra as iniciais nas cores do TEF.
+ * Foto quadrada do membro. Sem foto, mostra as iniciais em tom neutro.
  * `sizes` ajuda o navegador a baixar só o tamanho necessário.
  */
 export function FotoMembro({
@@ -22,7 +22,7 @@ export function FotoMembro({
   return (
     <div
       className={cn(
-        "relative aspect-square overflow-hidden bg-primary/10 [container-type:inline-size]",
+        "relative aspect-square overflow-hidden bg-muted [container-type:inline-size]",
         className,
       )}
     >
@@ -38,7 +38,7 @@ export function FotoMembro({
       ) : (
         <span
           aria-hidden
-          className="absolute inset-0 flex items-center justify-center font-bold text-primary/70 [font-size:clamp(0.75rem,34cqw,5rem)]"
+          className="absolute inset-0 flex items-center justify-center font-medium tracking-tight text-muted-foreground [font-size:clamp(0.75rem,34cqw,5rem)]"
         >
           {iniciais(nome)}
         </span>

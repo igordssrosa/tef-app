@@ -37,7 +37,7 @@ export function ListaRanking({
 
   if (itens.length === 0) {
     return (
-      <p className="flex items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
         <Icone className="size-4 shrink-0" />
         {vazio ?? VAZIO[tipo]}
       </p>

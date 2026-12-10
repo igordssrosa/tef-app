@@ -13,15 +13,15 @@ export async function DadosPessoais({ id }: { id: string }) {
   const linkWhatsapp = linkDoWhatsapp(membro.telefone);
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <h2 className="text-sm font-semibold text-muted-foreground">
+    <section className="flex flex-col gap-3 rounded-2xl border p-4">
+      <h2 className="text-[15px] font-semibold tracking-tight">
         Dados da diretoria
       </h2>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <Item icone={MessageCircle} rotulo="Telefone">
           {membro.telefone ? (
             linkWhatsapp ? (
-              <a href={linkWhatsapp} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
+              <a href={linkWhatsapp} target="_blank" rel="noopener noreferrer" className="font-medium underline-offset-4 hover:underline">
                 {membro.telefone}
               </a>
             ) : (

@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { listarMembrosPublicos } from "@/lib/membros/dados";
 import { SoDiretoria } from "@/components/so-diretoria";
 import { Button } from "@/components/ui/button";
+import { Carregando } from "@/components/carregando";
 import { ListaElenco } from "./lista-elenco";
 
 export const metadata: Metadata = {
@@ -16,7 +18,7 @@ export default async function PaginaElenco() {
   const membros = await listarMembrosPublicos();
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-8">
       <div className="flex items-end justify-between gap-2">
         <h1 className="titulo-pagina">Elenco</h1>
         <SoDiretoria>
@@ -27,7 +29,10 @@ export default async function PaginaElenco() {
         </SoDiretoria>
       </div>
 
-      <ListaElenco membros={membros} />
+      {/* Ordem e modo (grade/lista) ficam no endereço: só existe na hora da visita. */}
+      <Suspense fallback={<Carregando />}>
+        <ListaElenco membros={membros} />
+      </Suspense>
     </div>
   );
 }

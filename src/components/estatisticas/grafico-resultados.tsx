@@ -22,11 +22,11 @@ export function GraficoResultados({ meses }: { meses: Mes[] }) {
   const maximo = Math.max(...meses.map((m) => m.V + m.E + m.D));
 
   return (
-    <figure className="flex flex-col gap-2 rounded-xl border bg-card p-3">
+    <figure className="flex flex-col gap-3">
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {ORDEM.map((r) => (
           <span key={r} className="flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-sm" style={{ background: CORES[r] }} />
+            <span aria-hidden className="size-1.5 rounded-full" style={{ background: CORES[r] }} />
             {ROTULO_RESULTADO[r]}s
           </span>
         ))}
@@ -67,11 +67,11 @@ export function GraficoResultados({ meses }: { meses: Mes[] }) {
               name={`${ROTULO_RESULTADO[r]}s`}
               stackId="resultado"
               fill={CORES[r]}
-              // Fresta branca entre os pedaços, cada um com o topo arredondado.
-              stroke="var(--card)"
+              // Fresta da cor do fundo entre os pedaços, cada um com o topo arredondado.
+              stroke="var(--background)"
               strokeWidth={2}
-              radius={[4, 4, 0, 0]}
-              maxBarSize={32}
+              radius={[3, 3, 0, 0]}
+              maxBarSize={22}
               isAnimationActive={false}
             />
           ))}
@@ -94,7 +94,7 @@ function Dica({ active, payload }: DicaProps) {
   if (!active || !mes) return null;
   const total = mes.V + mes.E + mes.D;
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
+    <div className="rounded-xl border bg-popover px-3 py-2 text-xs shadow-sm">
       <p className="mb-1 font-semibold">
         {mes.rotulo} · {total} {total === 1 ? "jogo" : "jogos"}
       </p>

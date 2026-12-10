@@ -112,6 +112,25 @@ export function textoPenaltis(
   return `${venceu ? "Venceu" : "Perdeu"} nos pênaltis por ${j.penaltis_pro} x ${j.penaltis_contra}`;
 }
 
+/** Filtros da lista de jogos (vazio = todos), como ficam no endereço. */
+export type FiltrosJogos = {
+  temporada?: string;
+  tipo?: string;
+  competicao?: string;
+  resultado?: string;
+};
+
+/** Aplica os filtros da tela /jogos (a tela e o relatório usam a mesma regra). */
+export function filtrarJogos<T extends JogoPublico>(jogos: T[], f: FiltrosJogos): T[] {
+  return jogos.filter(
+    (j) =>
+      (!f.temporada || String(j.temporada) === f.temporada) &&
+      (!f.tipo || j.tipo === f.tipo) &&
+      (!f.competicao || j.competicao_id === f.competicao) &&
+      (!f.resultado || j.resultado === f.resultado),
+  );
+}
+
 /** Jogo ainda vai acontecer? (agendado) */
 export function ehFuturo(j: Pick<JogoPublico, "status">) {
   return j.status === "agendado";

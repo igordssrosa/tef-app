@@ -179,5 +179,24 @@ for (const rota of ["/financeiro", "/configuracoes", "/jogos/novo", "/elenco/nov
   }
 }
 
+console.log(`\nSite ${SITE}: relatórios do financeiro (deslogado)\n`);
+
+for (const rota of [
+  "/relatorios/mensalidades?formato=pdf",
+  "/relatorios/mensalidades?formato=xlsx",
+  "/relatorios/caixa?formato=pdf",
+  "/relatorios/caixa?ano=2026&formato=xlsx",
+]) {
+  try {
+    const resposta = await fetch(`${SITE}${rota}`, { redirect: "manual" });
+    const tipo = resposta.headers.get("content-type") ?? "";
+    // Tem que recusar (401) e não pode mandar arquivo nenhum.
+    const ok = resposta.status === 401 && tipo.startsWith("text/plain");
+    relatar(ok, `${rota} recusa visitante`, `HTTP ${resposta.status}`);
+  } catch {
+    relatar(false, `${rota} recusa visitante`, "site fora do ar? rode npm run dev");
+  }
+}
+
 console.log(falhas === 0 ? "\nTudo protegido.\n" : `\n${falhas} problema(s) encontrado(s).\n`);
 process.exit(falhas === 0 ? 0 : 1);

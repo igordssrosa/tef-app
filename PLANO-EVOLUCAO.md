@@ -139,6 +139,16 @@ tesoureiro), para apagar cobranças por engano ou de jogador de teste.
 
 **Sem migration.**
 
+**Concluída.** Um modelo único de relatório (`lib/relatorios/modelo.ts`) vira PDF ou
+Excel, então os dois formatos mostram sempre os mesmos dados. Rotas:
+`/relatorios/mensalidades?mes=`, `/relatorios/caixa?mes=` ou `?ano=`,
+`/relatorios/jogos` e `/relatorios/artilharia` (com os filtros da tela), sempre com
+`&formato=pdf|xlsx`. As do financeiro devolvem 401 para visitante (testado no
+`teste:seguranca`). O PDF usa o ícone do app (PNG) como escudo, porque o gerador não lê
+WebP. No Excel há uma aba "Resumo" e uma aba por tabela, com data e moeda como valores de
+verdade. Decisões: o caixa tem relatório do **mês e do ano**; o de mensalidades traz uma
+segunda tabela, "Quem ainda não pagou", para mandar no grupo.
+
 ---
 
 ## Fase 12: Artes para Instagram

@@ -8,6 +8,7 @@ import {
   listarEstatisticasTime,
 } from "@/lib/estatisticas/dados";
 import { Carregando } from "@/components/carregando";
+import { BaixarComFiltros } from "@/components/relatorios/baixar-com-filtros";
 import { PainelEstatisticas } from "./painel-estatisticas";
 
 export const metadata: Metadata = {
@@ -31,7 +32,17 @@ export default async function PaginaEstatisticas() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Estatísticas</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold tracking-tight">Estatísticas</h1>
+        {/* Lê os filtros do endereço: só existe na hora da visita. */}
+        <Suspense fallback={null}>
+          <BaixarComFiltros
+            rotulo="Artilharia e assistências"
+            caminho="/relatorios/artilharia"
+            filtros={["temporada", "tipo", "competicao"]}
+          />
+        </Suspense>
+      </div>
       {/* Os filtros leem o endereço, que só existe na hora da visita. */}
       <Suspense fallback={<Carregando />}>
         <PainelEstatisticas

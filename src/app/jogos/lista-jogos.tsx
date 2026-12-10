@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarX } from "lucide-react";
 import type { Competicao } from "@/lib/competicoes/tipos";
 import {
+  filtrarJogos,
   ROTULO_RESULTADO,
   ROTULO_TIPO_JOGO,
   TIPOS_JOGO,
@@ -54,13 +55,7 @@ export function ListaJogos({ jogos, competicoes }: Props) {
     (c) => !temporada || String(c.temporada) === temporada,
   );
 
-  const filtrados = jogos.filter(
-    (j) =>
-      (!temporada || String(j.temporada) === temporada) &&
-      (!tipo || j.tipo === tipo) &&
-      (!competicao || j.competicao_id === competicao) &&
-      (!resultado || j.resultado === resultado),
-  );
+  const filtrados = filtrarJogos(jogos, { temporada, tipo, competicao, resultado });
   // Próximos: do mais perto para o mais longe. Resultados: mais recente primeiro.
   const proximos = filtrados.filter((j) => j.status === "agendado").reverse();
   const anteriores = filtrados.filter((j) => j.status !== "agendado");

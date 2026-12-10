@@ -27,18 +27,34 @@ function normalizar(linhas: unknown[] | null): ItemCaixa[] {
 /** Tudo que entrou e saiu num mês ("2026-12"), do mais novo para o mais antigo. */
 export async function listarCaixaDoMes(mes: string): Promise<ItemCaixa[]> {
   const [inicio, fim] = intervaloDoMes(mes);
+  return listarCaixaNoPeriodo(inicio, fim);
+}
+
+/** O banco entrega no máximo 1000 linhas por consulta: lemos em páginas. */
+const PAGINA = 1000;
+
+/** Tudo que entrou e saiu entre duas datas ("2026-01-01" a "2026-12-31"), incluindo as duas. */
+export async function listarCaixaNoPeriodo(inicio: string, fim: string): Promise<ItemCaixa[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("vw_caixa")
-    .select(COLUNAS_CAIXA)
-    .gte("data", inicio)
-    .lte("data", fim)
-    .order("data", { ascending: false });
-  if (error) {
-    console.error("[caixa] erro ao listar o mês:", error.code, error.message);
-    throw new Error("Não foi possível carregar o caixa.");
+  const todas: unknown[] = [];
+  for (let de = 0; ; de += PAGINA) {
+    const { data, error } = await supabase
+      .from("vw_caixa")
+      .select(COLUNAS_CAIXA)
+      .gte("data", inicio)
+      .lte("data", fim)
+      // "id" desempata: a ordem fica estável entre uma página e outra.
+      .order("data", { ascending: false })
+      .order("id")
+      .range(de, de + PAGINA - 1);
+    if (error) {
+      console.error("[caixa] erro ao listar o período:", error.code, error.message);
+      throw new Error("Não foi possível carregar o caixa.");
+    }
+    todas.push(...data);
+    if (data.length < PAGINA) break;
   }
-  return normalizar(data);
+  return normalizar(todas);
 }
 
 /** Saldo de todo o histórico (null se não deu para ler). */

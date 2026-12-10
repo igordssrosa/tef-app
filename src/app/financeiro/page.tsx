@@ -16,6 +16,7 @@ import {
   visivelNoFinanceiro,
 } from "@/lib/financeiro/tipos";
 import { Carregando } from "@/components/carregando";
+import { BotaoRelatorio } from "@/components/relatorios/botao-relatorio";
 import { CartaoSaldo, ResumoCaixaMes, SaidasPorCategoria } from "@/components/financeiro/caixa";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -37,8 +38,14 @@ export const metadata: Metadata = { title: "Financeiro" };
 export default function PaginaFinanceiro({ searchParams }: PageProps<"/financeiro">) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Financeiro</h1>
-      <Suspense fallback={<Carregando />}>
+      <Suspense
+        fallback={
+          <>
+            <Titulo />
+            <Carregando />
+          </>
+        }
+      >
         <Conteudo searchParams={searchParams} />
       </Suspense>
     </div>
@@ -52,8 +59,20 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/financeiro">, "search
   const aba: Aba = params.aba === "caixa" ? "caixa" : "mensalidades";
   const podeEditar = sessao.papel === "admin" || sessao.papel === "tesoureiro";
 
+  const ano = mes.slice(0, 4);
+  const relatorios =
+    aba === "caixa"
+      ? [
+          { rotulo: `Caixa de ${rotuloMes(mes)}`, caminho: `/relatorios/caixa?mes=${mes}` },
+          { rotulo: `Caixa do ano de ${ano}`, caminho: `/relatorios/caixa?ano=${ano}` },
+        ]
+      : [{ rotulo: `Mensalidades de ${rotuloMes(mes)}`, caminho: `/relatorios/mensalidades?mes=${mes}` }];
+
   return (
     <>
+      <Titulo>
+        <BotaoRelatorio key={`${aba}-${mes}`} opcoes={relatorios} />
+      </Titulo>
       <Abas mes={mes} aba={aba} />
       <SeletorMes mes={mes} aba={aba} />
       {aba === "caixa" ? (
@@ -125,6 +144,15 @@ async function Caixa({ mes, podeEditar }: { mes: string; podeEditar: boolean }) 
         </p>
       )}
     </>
+  );
+}
+
+function Titulo({ children }: { children?: React.ReactNode }) {
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-2">
+      <h1 className="text-2xl font-bold tracking-tight">Financeiro</h1>
+      {children}
+    </div>
   );
 }
 

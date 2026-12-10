@@ -3,23 +3,27 @@
 Continuação do `PLANO-TEF.md` (fases 0 a 7, concluídas). Aqui entram as
 "Ideias para depois" e o tema claro/escuro, divididos em fases pequenas.
 
+> **Plano encerrado em 10/12/2026, na Fase 11.** O app está completo para o uso da
+> diretoria. As fases 12 a 14 **não serão feitas**: ficaram registradas no fim deste
+> arquivo só como ideias, caso um dia o time queira retomar.
+
 As regras de trabalho continuam as mesmas: **uma fase por vez**, plano aprovado antes
 de codar, migration comentada em português, RLS e `grant` em toda tabela nova,
 teste no celular e commit ao final de cada fase.
 
 ---
 
-## Ordem sugerida (e por quê)
+## Fases e situação
 
-| Fase | Tema | Tamanho | Depende de |
-|---|---|---|---|
-| 8 | Tema claro e escuro | pequeno | nada |
-| 9 | Presença por jogo | pequeno | nada |
-| 10 | Caixa do time | médio | nada (usa mensalidades) |
-| 11 | Exportar relatórios (PDF e Excel) | médio | 10 (para exportar o caixa) |
-| 12 | Artes para Instagram | médio | nada |
-| 13 | Card do jogador | pequeno | 9 e 12 (usa presença e o gerador de imagens) |
-| 14 | Retrospectiva do ano | médio | 9, 10 e 12 |
+| Fase | Tema | Situação |
+|---|---|---|
+| 8 | Tema claro e escuro | ✅ concluída |
+| 9 | Presença por jogo | ✅ concluída |
+| 10 | Caixa do time | ✅ concluída |
+| 11 | Exportar relatórios (PDF e Excel) | ✅ concluída |
+| 12 | Artes para Instagram | ❌ não será feita |
+| 13 | Card do jogador | ❌ não será feita |
+| 14 | Retrospectiva do ano | ❌ não será feita |
 
 - **Tema primeiro**: mexe no visual de tudo. Fazer antes evita refazer as telas novas.
 - **Presença cedo**: é simples e alimenta o card do jogador e a retrospectiva.
@@ -151,7 +155,13 @@ segunda tabela, "Quem ainda não pagou", para mandar no grupo.
 
 ---
 
-## Fase 12: Artes para Instagram
+# Ideias não implementadas
+
+Decisão de 10/12/2026: o app ficou completo na Fase 11. O que segue é só registro das
+ideias planejadas, **sem previsão de ser feito**. Se um dia for retomado, vale a mesma
+regra: uma fase por vez, com plano aprovado antes.
+
+## Ideia: Artes para Instagram (era a Fase 12)
 
 **Objetivo:** gerar imagens prontas para postar, com a cara do TEF.
 
@@ -179,7 +189,7 @@ artes, ou fica só com o fundo nas cores do clube?
 
 ---
 
-## Fase 13: Card do jogador
+## Ideia: Card do jogador (era a Fase 13)
 
 **Objetivo:** um card colecionável por jogador, para o perfil e para compartilhar.
 
@@ -191,14 +201,14 @@ artes, ou fica só com o fundo nas cores do clube?
 - **Sem notas inventadas** (ritmo, chute, passe): o app não mede isso, e nota inventada
   gera discussão no grupo. A "nota" do card pode ser gols ou jogos.
 - Destaque visual por conquista (ex.: borda dourada para o artilheiro da temporada).
-- Gerado com o mesmo motor da Fase 12 (imagem para baixar e compartilhar) e mostrado no
+- Gerado com o mesmo motor das artes para Instagram (imagem para baixar e compartilhar) e mostrado no
   perfil `/elenco/[id]`.
 
 **Sem migration.**
 
 ---
 
-## Fase 14: Retrospectiva do ano
+## Ideia: Retrospectiva do ano (era a Fase 14)
 
 **Objetivo:** um resumo da temporada em telas que passam como stories, para encerrar o
 ano.
@@ -207,7 +217,7 @@ ano.
 1. "2026 do TEF": jogos, vitórias, empates, derrotas, aproveitamento.
 2. Gols marcados e sofridos; maior goleada.
 3. Artilheiro do ano e o top 3.
-4. Mais presente (Fase 9) e o jogador que mais marcou contra um mesmo adversário.
+4. Mais presente (presença da Fase 9) e o jogador que mais marcou contra um mesmo adversário.
 5. Mês mais forte e maior sequência invicta.
 6. Competições do ano e colocações.
 7. **Só para a diretoria:** quanto entrou e saiu no caixa e a adimplência das
@@ -216,7 +226,7 @@ ano.
 **Como**
 - Rota pública `/retrospectiva/2026` (sem a parte do caixa para visitante).
 - Telas em sequência com toque para avançar (estilo stories), pensadas para o celular.
-- Cada tela pode virar imagem para compartilhar (motor da Fase 12).
+- Cada tela pode virar imagem para compartilhar (motor das artes para Instagram).
 - Prévia bonita no WhatsApp (Open Graph) ao mandar o link no grupo.
 - Nome próprio ("Retrospectiva TEF"), sem usar marca de terceiros (ex.: "Wrapped").
 - Contas puras em `lib/estatisticas`, como as atuais; sem tabela nova.
@@ -225,7 +235,7 @@ ano.
 
 ---
 
-## Fora deste plano (anotado para depois)
+## Outras ideias soltas
 
 - Notificações no celular (lembrete do jogo, mensalidade atrasada).
 - Confirmação de presença **antes** do jogo ("vou / não vou").

@@ -65,7 +65,7 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Menu principal"
-      className="vidro fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 bg-background z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-5">
         {ITENS_PRINCIPAIS.map((item) => {

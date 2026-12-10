@@ -29,11 +29,18 @@ export function BotaoGerar({ mes, faltam }: { mes: string; faltam: number }) {
   return (
     <div className="flex flex-col gap-2">
       {faltam > 0 && (
-        <Button className="h-12 text-base" disabled={pendente} onClick={gerar}>
+        // Duas linhas no celular: o texto quebra em vez de sair do botão.
+        <Button
+          className="h-auto min-h-12 gap-3 py-2 text-base whitespace-normal"
+          disabled={pendente}
+          onClick={gerar}
+        >
           {pendente ? <Loader2 className="animate-spin" /> : <CalendarPlus />}
-          Gerar mensalidades de {rotuloMes(mes).split(" ")[0]}
-          <span className="opacity-70">
-            ({faltam} {faltam === 1 ? "jogador" : "jogadores"})
+          <span className="flex flex-col items-start text-left leading-tight sm:flex-row sm:items-baseline sm:gap-1.5">
+            <span>Gerar mensalidades de {rotuloMes(mes).split(" ")[0]}</span>
+            <span className="text-sm opacity-70">
+              {faltam} {faltam === 1 ? "jogador" : "jogadores"}
+            </span>
           </span>
         </Button>
       )}

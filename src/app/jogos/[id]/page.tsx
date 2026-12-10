@@ -25,13 +25,13 @@ import {
   textoPenaltis,
   type JogoPublico,
 } from "@/lib/jogos/tipos";
-import { Escudo } from "@/components/escudo";
+import { Escudo, EscudoTime } from "@/components/escudo";
 import { BadgeResultado } from "@/components/jogos/badge-resultado";
 import { SoDiretoria } from "@/components/so-diretoria";
 import { Carregando } from "@/components/carregando";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { iniciais, nomeExibicao, type MembroPublico } from "@/lib/membros/tipos";
+import { nomeExibicao, type MembroPublico } from "@/lib/membros/tipos";
 import { listarMembrosPublicos } from "@/lib/membros/dados";
 import { listarGolsDoJogo } from "@/lib/gols/dados";
 import { ListaGols, resumoAutores, type AutorGol } from "@/components/jogos/lista-gols";
@@ -64,7 +64,7 @@ export async function generateMetadata({
 
 export default function PaginaJogo({ params }: PageProps<"/jogos/[id]">) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 md:p-8">
       <Link
         href="/jogos"
         className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -90,56 +90,60 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
   return (
     <>
       {/* Placar */}
-      <section className="flex flex-col items-center gap-3 rounded-2xl bg-foreground p-5 text-background">
-        <span className="text-center text-xs text-background/70">
+      <section className="flex flex-col items-center gap-6 border-b pt-2 pb-8">
+        <span className="rotulo text-center">
           {jogo.tipo === "oficial"
             ? [jogo.competicao_nome, jogo.fase].filter(Boolean).join(" · ")
             : ROTULO_TIPO_JOGO.amistoso}
         </span>
 
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
           <Time nome="TEF">
-            <Escudo className="size-14 text-base" />
+            <Escudo className="size-16 text-sm md:size-20" />
           </Time>
 
           <div className="flex flex-col items-center">
             {jogo.status === "realizado" ? (
-              <span className="text-4xl font-black tabular-nums">
-                {jogo.gols_pro} <span className="text-background/50">x</span>{" "}
+              <span
+                className="font-numero flex items-center text-7xl md:text-8xl"
+                aria-label={`${jogo.gols_pro} a ${jogo.gols_contra}`}
+              >
+                {jogo.gols_pro}
+                <span className="mx-3 h-px w-5 bg-foreground/30 md:mx-4 md:w-7" />
                 {jogo.gols_contra}
               </span>
             ) : (
-              <span className="text-2xl font-bold text-background/60">
-                {ehWo ? "W.O." : "x"}
+              <span className="text-3xl font-light tracking-tight text-muted-foreground">
+                {ehWo ? "W.O." : "×"}
               </span>
             )}
           </div>
 
           <Time nome={jogo.adversario_nome}>
-            <span className="grid size-14 place-items-center rounded-full bg-white/15 text-base font-bold">
-              {iniciais(jogo.adversario_nome)}
-            </span>
+            <EscudoTime
+              url={jogo.adversario_escudo_url}
+              nome={jogo.adversario_nome}
+              className="size-16 text-base md:size-20"
+            />
           </Time>
         </div>
+
+        {penaltis && <span className="-mt-3 text-sm text-muted-foreground">{penaltis}</span>}
+
+        {jogo.resultado ? (
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <BadgeResultado resultado={jogo.resultado} className="size-6" />
+            {ROTULO_RESULTADO[jogo.resultado]}
+          </span>
+        ) : (
+          <Badge variant="secondary">{ROTULO_STATUS_JOGO[jogo.status]}</Badge>
+        )}
 
         {jogo.status === "realizado" && (
           <Suspense>
             <AutoresNoPlacar jogoId={jogo.id} />
           </Suspense>
         )}
-
-        {penaltis && <span className="text-sm text-background/80">{penaltis}</span>}
-
-        <div className="flex items-center gap-2">
-          {jogo.resultado ? (
-            <>
-              <BadgeResultado resultado={jogo.resultado} />
-              <span className="text-sm font-semibold">{ROTULO_RESULTADO[jogo.resultado]}</span>
-            </>
-          ) : (
-            <Badge variant="secondary">{ROTULO_STATUS_JOGO[jogo.status]}</Badge>
-          )}
-        </div>
       </section>
 
       <SoDiretoria>
@@ -155,7 +159,7 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
       </SoDiretoria>
 
       {/* Informações */}
-      <ul className="flex flex-col divide-y rounded-xl border text-sm">
+      <ul className="flex flex-col divide-y text-sm">
         <Info icone={CalendarDays}>
           <span className="first-letter:uppercase">{dataLonga(jogo.data)}</span>
         </Info>
@@ -164,7 +168,7 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
         {jogo.mando && <Info icone={Home}>{ROTULO_MANDO[jogo.mando]}</Info>}
         {jogo.competicao_id && (
           <Info icone={Trophy}>
-            <Link href={`/competicoes/${jogo.competicao_id}`} className="font-medium text-primary hover:underline">
+            <Link href={`/competicoes/${jogo.competicao_id}`} className="font-medium underline-offset-4 hover:underline">
               {jogo.competicao_nome}
             </Link>
             {jogo.fase && <span className="text-muted-foreground"> · {jogo.fase}</span>}
@@ -213,12 +217,10 @@ async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
   const publico = (
     <>
       {gols.length > 0 && (
-        <section className="flex flex-col gap-3 rounded-xl border p-4">
-          <h2 className="flex items-center justify-between font-semibold">
+        <section className="flex flex-col gap-3">
+          <h2 className="flex items-baseline justify-between text-[15px] font-semibold tracking-tight">
             Gols do TEF
-            <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-foreground tabular-nums">
-              {gols.length}
-            </span>
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{gols.length}</span>
           </h2>
           <ListaGols gols={gols} autores={autores} />
         </section>
@@ -265,7 +267,7 @@ async function GolsDoJogo({ jogo }: { jogo: JogoPublico }) {
   return (
     <SoDiretoria fallback={publico}>
       <Tabs defaultValue="sumula" className="gap-4">
-        <TabsList className="h-11 w-full group-data-horizontal/tabs:h-11">
+        <TabsList className="h-11 w-full rounded-xl group-data-horizontal/tabs:h-11">
           <TabsTrigger value="sumula" className="h-full">
             <Goal />
             Súmula
@@ -309,19 +311,17 @@ function ordemDaLista(a: AutorGol, b: AutorGol) {
 /** Visitante: quem jogou, com foto e link para o perfil. */
 function QuemJogou({ jogadores }: { jogadores: AutorGol[] }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border p-4">
-      <h2 className="flex items-center justify-between font-semibold">
+    <section className="flex flex-col gap-3">
+      <h2 className="flex items-baseline justify-between text-[15px] font-semibold tracking-tight">
         Quem jogou
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-bold text-secondary-foreground tabular-nums">
-          {jogadores.length}
-        </span>
+        <span className="text-sm font-normal text-muted-foreground tabular-nums">{jogadores.length}</span>
       </h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {jogadores.map((j) => (
           <li key={j.id}>
             <Link
               href={`/elenco/${j.id}`}
-              className="flex items-center gap-2 rounded-lg p-1.5 transition-colors hover:bg-muted/50"
+              className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-muted/60"
             >
               <FotoMembro url={j.foto_url} nome={j.nome} sizes="32px" className="size-8 shrink-0 rounded-full" />
               <span className="truncate text-sm font-medium">{j.nome}</span>
@@ -352,12 +352,12 @@ async function AutoresNoPlacar({ jogoId }: { jogoId: string }) {
   if (gols.length === 0) return null;
   const nomes = Object.fromEntries(membros.map((m) => [m.id, nomeExibicao(m)]));
   return (
-    <ul className="flex w-full flex-col gap-1 border-t border-background/15 pt-3 text-xs text-background/85">
+    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
       {resumoAutores(gols, nomes).map((a) => (
         <li key={a.chave} className="flex items-center gap-1.5">
           <Goal className="size-3.5 shrink-0" />
-          <span className="font-semibold">{a.nome}</span>
-          {a.detalhe && <span className="text-background/60">{a.detalhe}</span>}
+          <span className="text-foreground">{a.nome}</span>
+          {a.detalhe && <span>{a.detalhe}</span>}
         </li>
       ))}
     </ul>
@@ -368,8 +368,8 @@ async function ObservacoesInternas({ id }: { id: string }) {
   const jogo = await buscarJogoCompleto(id);
   if (!jogo?.observacoes_internas) return null;
   return (
-    <section className="flex flex-col gap-1 rounded-xl border border-aviso/30 bg-aviso/10 p-4 text-sm">
-      <h2 className="flex items-center gap-1.5 font-semibold">
+    <section className="flex flex-col gap-1.5 rounded-2xl bg-aviso/8 p-4 text-sm">
+      <h2 className="flex items-center gap-1.5 font-medium text-aviso">
         <Lock className="size-3.5" />
         Observações internas
       </h2>
@@ -383,8 +383,8 @@ async function CaixaDoJogo({ jogoId }: { jogoId: string }) {
   if (lancamentos.length === 0) return null;
   const saldo = lancamentos.reduce((t, l) => t + (l.tipo === "entrada" ? l.valor : -l.valor), 0);
   return (
-    <section className="flex flex-col gap-2 rounded-xl border p-4">
-      <h2 className="flex items-center justify-between gap-2 font-semibold">
+    <section className="flex flex-col gap-2 rounded-2xl border p-4">
+      <h2 className="flex items-center justify-between gap-2 font-medium">
         <span className="flex items-center gap-1.5">
           <Lock className="size-3.5" />
           Caixa do jogo
@@ -402,7 +402,7 @@ async function CaixaDoJogo({ jogoId }: { jogoId: string }) {
       </ul>
       <Link
         href={`/financeiro?mes=${lancamentos[0].data.slice(0, 7)}&aba=caixa`}
-        className="text-sm text-primary hover:underline"
+        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         Abrir no caixa
       </Link>
@@ -414,7 +414,7 @@ function Time({ nome, children }: { nome: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
       {children}
-      <span className="line-clamp-2 text-sm font-semibold">{nome}</span>
+      <span className="line-clamp-2 text-sm font-medium">{nome}</span>
     </div>
   );
 }
@@ -427,7 +427,7 @@ function Info({
   children: React.ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className="flex items-center gap-3 py-3">
       <Icone className="size-4 shrink-0 text-muted-foreground" />
       <span>{children}</span>
     </li>

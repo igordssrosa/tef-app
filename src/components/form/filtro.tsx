@@ -1,7 +1,7 @@
 import { classeSelect } from "@/components/form/campos";
 import { cn } from "@/lib/utils";
 
-/** Caixa de seleção dos filtros (fica azul quando tem valor escolhido). */
+/** Caixa de seleção dos filtros, em pílula (fica escura quando tem valor escolhido). */
 export function Filtro({
   rotulo,
   valor,
@@ -21,7 +21,11 @@ export function Filtro({
       value={valor}
       disabled={desabilitado}
       onChange={(e) => onChange(e.target.value)}
-      className={cn(classeSelect, "h-10", valor && "border-primary font-medium")}
+      className={cn(
+        classeSelect,
+        "h-10 rounded-full border-border bg-card px-3.5 transition-colors",
+        valor && "border-foreground bg-foreground font-medium text-background",
+      )}
     >
       {children}
     </select>

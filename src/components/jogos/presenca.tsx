@@ -76,7 +76,7 @@ export function Presenca({ jogoId, jogadores, presentes, travados }: Props) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">Quem jogou</h2>
+        <h2 className="text-[15px] font-semibold tracking-tight">Quem jogou</h2>
         <span className="text-sm text-muted-foreground tabular-nums">
           {marcados} {marcados === 1 ? "jogador" : "jogadores"}
         </span>
@@ -99,11 +99,11 @@ export function Presenca({ jogoId, jogadores, presentes, travados }: Props) {
       </div>
 
       {jogadores.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
           Nenhum jogador ativo no elenco.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-xl border">
+        <ul className="flex flex-col divide-y border-y">
           {jogadores.map((j) => {
             const marcado = naTela.has(j.id);
             const trava = travados[j.id];
@@ -117,18 +117,18 @@ export function Presenca({ jogoId, jogadores, presentes, travados }: Props) {
                   aria-disabled={!!trava}
                   onClick={() => alternar(j.id)}
                   className={cn(
-                    "flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors",
-                    trava ? "cursor-default" : "hover:bg-muted/50",
+                    "flex min-h-14 w-full items-center gap-3 py-2 text-left transition-colors",
+                    trava ? "cursor-default" : "hover:bg-muted/40",
                   )}
                 >
                   <span
                     className={cn(
-                      "grid size-6 shrink-0 place-items-center rounded-md border-2",
+                      "grid size-6 shrink-0 place-items-center rounded-full border-[1.5px]",
                       marcado ? "border-primary bg-primary text-primary-foreground" : "border-input",
                       trava && "opacity-70",
                     )}
                   >
-                    {marcado && <Check className="size-4" strokeWidth={3} />}
+                    {marcado && <Check className="size-3.5" strokeWidth={3} />}
                   </span>
                   <FotoMembro
                     url={j.foto_url}

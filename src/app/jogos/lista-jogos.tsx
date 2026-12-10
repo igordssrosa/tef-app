@@ -62,10 +62,10 @@ export function ListaJogos({ jogos, competicoes }: Props) {
   const temFiltro = !!(temporada || tipo || competicao || resultado);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Filtro rotulo="Temporada" valor={temporada} onChange={(v) => filtrar("temporada", v)}>
-          <option value="">Todas as temporadas</option>
+          <option value="">Temporada</option>
           {temporadas.map((t) => (
             <option key={t} value={t}>
               {t}
@@ -73,7 +73,7 @@ export function ListaJogos({ jogos, competicoes }: Props) {
           ))}
         </Filtro>
         <Filtro rotulo="Tipo" valor={tipo} onChange={(v) => filtrar("tipo", v)}>
-          <option value="">Todos os tipos</option>
+          <option value="">Tipo</option>
           {TIPOS_JOGO.map((t) => (
             <option key={t} value={t}>
               {ROTULO_TIPO_JOGO[t]}s
@@ -86,7 +86,7 @@ export function ListaJogos({ jogos, competicoes }: Props) {
           onChange={(v) => filtrar("competicao", v)}
           desabilitado={tipo === "amistoso"}
         >
-          <option value="">Todas as competições</option>
+          <option value="">Competição</option>
           {competicoesDaTemporada.map((c) => (
             <option key={c.id} value={c.id}>
               {c.nome}
@@ -95,7 +95,7 @@ export function ListaJogos({ jogos, competicoes }: Props) {
           ))}
         </Filtro>
         <Filtro rotulo="Resultado" valor={resultado} onChange={(v) => filtrar("resultado", v)}>
-          <option value="">Todos os resultados</option>
+          <option value="">Resultado</option>
           {RESULTADOS.map((r) => (
             <option key={r} value={r}>
               {ROTULO_RESULTADO[r]}s
@@ -105,7 +105,7 @@ export function ListaJogos({ jogos, competicoes }: Props) {
       </div>
 
       {filtrados.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           <CalendarX className="size-4 shrink-0" />
           {temFiltro ? "Nenhum jogo com esses filtros." : "Nenhum jogo cadastrado ainda."}
         </p>
@@ -122,9 +122,9 @@ export function ListaJogos({ jogos, competicoes }: Props) {
 
 function Grupo({ titulo, jogos }: { titulo: string; jogos: JogoPublico[] }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold text-muted-foreground">
-        {titulo} <span className="font-normal">({jogos.length})</span>
+    <section className="flex flex-col gap-1">
+      <h2 className="flex items-baseline justify-between text-[15px] font-semibold tracking-tight">
+        {titulo} <span className="text-sm font-normal text-muted-foreground tabular-nums">{jogos.length}</span>
       </h2>
       <ul className="flex flex-col divide-y">
         {jogos.map((j) => (

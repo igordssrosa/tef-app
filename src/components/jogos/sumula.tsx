@@ -130,7 +130,7 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">Súmula de gols</h2>
+        <h2 className="text-[15px] font-semibold tracking-tight">Súmula de gols</h2>
         <span className="text-sm text-muted-foreground tabular-nums">
           {lancados} de {golsPro} {golsPro === 1 ? "gol lançado" : "gols lançados"}
         </span>
@@ -140,13 +140,13 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
       <Mensagem erro={erro} />
 
       {golsNaTela.length > 0 && (
-        <div className="rounded-xl border p-4">
+        <div className="rounded-2xl border p-4">
           <ListaGols gols={golsNaTela} autores={autores} />
         </div>
       )}
 
       {golsPro > 0 && (
-        <ul className="flex flex-col divide-y rounded-xl border">
+        <ul className="flex flex-col divide-y border-y">
           {jogadores.map((j) => (
             <LinhaAutor
               key={j.id}
@@ -197,21 +197,21 @@ export function Sumula({ jogoId, golsPro, gols, jogadores }: Props) {
 function AvisoGols({ golsPro, faltam }: { golsPro: number; faltam: number }) {
   if (golsPro === 0) {
     return (
-      <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+      <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
         O TEF não marcou neste jogo. Se o placar estiver errado, edite o jogo.
       </p>
     );
   }
   if (faltam > 0) {
     return (
-      <p className="flex items-start gap-2 rounded-lg bg-aviso/10 p-3 text-sm text-aviso">
+      <p className="flex items-start gap-2 rounded-xl bg-aviso/8 p-3 text-sm text-aviso">
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
         {faltam === 1 ? "Falta 1 gol sem autor." : `Faltam ${faltam} gols sem autor.`}
       </p>
     );
   }
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-sucesso/10 p-3 text-sm text-sucesso">
+    <p className="flex items-start gap-2 rounded-xl bg-sucesso/8 p-3 text-sm text-sucesso">
       <CircleCheck className="mt-0.5 size-4 shrink-0" />
       Todos os gols do TEF têm autor.
     </p>
@@ -238,7 +238,7 @@ function LinhaAutor({
   onMenos: () => void;
 }) {
   return (
-    <li className="flex items-center gap-3 px-3 py-2">
+    <li className="flex items-center gap-3 py-2">
       <div className="shrink-0">{icone}</div>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{nome}</span>
@@ -257,7 +257,7 @@ function LinhaAutor({
         </Button>
         <span
           className={cn(
-            "w-6 text-center text-lg font-bold tabular-nums",
+            "font-numero w-7 text-center text-2xl",
             quantidade === 0 && "text-muted-foreground/50",
           )}
         >

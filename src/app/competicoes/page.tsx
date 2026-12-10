@@ -22,7 +22,7 @@ export default async function PaginaCompeticoes() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-8">
       <div className="flex items-end justify-between gap-2">
         <h1 className="titulo-pagina">Competições</h1>
         <SoDiretoria>
@@ -34,26 +34,26 @@ export default async function PaginaCompeticoes() {
       </div>
 
       {competicoes.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           <Trophy className="size-4 shrink-0" />
           Nenhuma competição cadastrada ainda.
         </p>
       ) : (
         [...porTemporada].map(([temporada, lista]) => (
-          <section key={temporada} className="flex flex-col gap-2">
-            <h2 className="text-sm font-semibold text-muted-foreground">{temporada}</h2>
-            <ul className="flex flex-col gap-2">
+          <section key={temporada} className="flex flex-col gap-1">
+            <h2 className="font-numero text-3xl text-muted-foreground">{temporada}</h2>
+            <ul className="flex flex-col divide-y">
               {lista.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={`/competicoes/${c.id}`}
-                    className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50"
+                    className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3.5 transition-colors hover:bg-muted/60"
                   >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                      <Trophy className="size-5" />
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full border text-muted-foreground">
+                      <Trophy className="size-4" strokeWidth={1.75} />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate font-semibold">{c.nome}</span>
+                      <span className="truncate font-medium">{c.nome}</span>
                       <span className="truncate text-xs text-muted-foreground">
                         {[c.tipo && ROTULO_TIPO_COMPETICAO[c.tipo], c.organizador]
                           .filter(Boolean)

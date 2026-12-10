@@ -80,16 +80,16 @@ function LinhaGol({
       {/* Minuto (ou o número do gol, se o minuto não foi informado). */}
       <span
         className={cn(
-          "w-9 shrink-0 text-right text-sm font-bold tabular-nums",
-          gol.minuto !== null ? "text-primary" : "text-muted-foreground",
+          "w-9 shrink-0 text-right text-sm tabular-nums",
+          gol.minuto !== null ? "font-medium text-foreground" : "text-muted-foreground",
         )}
         title={gol.minuto !== null ? `Aos ${gol.minuto} minutos` : `${numero}º gol`}
       >
         {gol.minuto !== null ? `${gol.minuto}'` : `${numero}º`}
       </span>
 
-      <span className="relative z-10 grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background">
-        <Goal className="size-3.5" />
+      <span className="relative z-10 grid size-6 shrink-0 place-items-center rounded-full border bg-background text-foreground ring-4 ring-background">
+        <Goal className="size-3" />
       </span>
 
       {contra ? (
@@ -102,9 +102,9 @@ function LinhaGol({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {contra || !autor ? (
-          <span className="truncate font-semibold">{nome}</span>
+          <span className="truncate font-medium">{nome}</span>
         ) : (
-          <Link href={`/elenco/${autor.id}`} className="truncate font-semibold hover:underline">
+          <Link href={`/elenco/${autor.id}`} className="truncate font-medium hover:underline">
             {nome}
           </Link>
         )}
@@ -134,7 +134,7 @@ function LinhaGol({
 
 function Etiqueta({ children }: { children: React.ReactNode }) {
   return (
-    <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+    <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
       {children}
     </span>
   );
@@ -145,21 +145,19 @@ function Destaque({ autor, gols }: { autor: AutorGol; gols: number }) {
   return (
     <Link
       href={`/elenco/${autor.id}`}
-      className="flex items-center gap-3 rounded-xl bg-foreground p-3 text-background transition-opacity hover:opacity-90"
+      className="flex items-center gap-4 rounded-2xl border p-4 transition-colors hover:bg-muted/40"
     >
-      <FotoMembro url={autor.foto_url} nome={autor.nome} sizes="56px" className="size-14 shrink-0 rounded-full bg-white ring-2 ring-white/30" />
+      <FotoMembro url={autor.foto_url} nome={autor.nome} sizes="56px" className="size-14 shrink-0 rounded-full" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-1 text-xs font-semibold tracking-wide text-background/70 uppercase">
-          <Flame className="size-3.5 text-amber-400" />
+        <span className="rotulo flex items-center gap-1 text-xs">
+          <Flame className="size-3.5 text-destaque" />
           Destaque do jogo
         </span>
-        <span className="truncate text-lg font-bold">{autor.nome}</span>
-        <span className="text-sm text-background/80">{titulo}</span>
+        <span className="truncate text-lg font-semibold tracking-tight">{autor.nome}</span>
+        <span className="text-sm text-muted-foreground">{titulo}</span>
       </div>
-      <span className="flex shrink-0 gap-0.5" aria-hidden>
-        {Array.from({ length: Math.min(gols, 5) }, (_, i) => (
-          <Goal key={i} className="size-4" />
-        ))}
+      <span className="font-numero shrink-0 text-5xl" aria-hidden>
+        {gols}
       </span>
     </Link>
   );

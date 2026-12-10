@@ -1,8 +1,18 @@
 import { ROTULO_STATUS_COMPETICAO, type StatusCompeticao } from "@/lib/competicoes/tipos";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
+const PONTO: Record<StatusCompeticao, string> = {
+  em_andamento: "bg-primary",
+  proxima: "bg-aviso",
+  finalizada: "bg-empate",
+};
+
+/** Status da competição: um ponto colorido e o texto, sem caixa. */
 export function BadgeStatusCompeticao({ status }: { status: StatusCompeticao }) {
-  const variante =
-    status === "em_andamento" ? "default" : status === "proxima" ? "secondary" : "outline";
-  return <Badge variant={variante}>{ROTULO_STATUS_COMPETICAO[status]}</Badge>;
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className={cn("size-1.5 rounded-full", PONTO[status])} />
+      {ROTULO_STATUS_COMPETICAO[status]}
+    </span>
+  );
 }

@@ -16,7 +16,6 @@ import { CartaoJogo } from "@/components/jogos/cartao-jogo";
 import { ResumoCampanha } from "@/components/jogos/resumo-campanha";
 import { SoDiretoria } from "@/components/so-diretoria";
 import { Carregando } from "@/components/carregando";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export async function generateMetadata({
@@ -40,7 +39,7 @@ export async function generateMetadata({
 
 export default function PaginaCompeticao({ params }: PageProps<"/competicoes/[id]">) {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-8">
       <Link
         href="/competicoes"
         className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -83,11 +82,15 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
             <h1 className="titulo-pagina">{competicao.nome}</h1>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               <BadgeStatusCompeticao status={competicao.status} />
-              <Badge variant="outline">{competicao.temporada}</Badge>
+              <span aria-hidden>·</span>
+              <span>{competicao.temporada}</span>
               {competicao.tipo && (
-                <Badge variant="outline">{ROTULO_TIPO_COMPETICAO[competicao.tipo]}</Badge>
+                <>
+                  <span aria-hidden>·</span>
+                  <span>{ROTULO_TIPO_COMPETICAO[competicao.tipo]}</span>
+                </>
               )}
             </div>
           </div>
@@ -105,8 +108,8 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
         </div>
 
         {competicao.colocacao_final && (
-          <p className="flex items-center gap-2 rounded-xl bg-destaque/15 p-3 text-sm font-semibold">
-            <Medal className="size-5 text-destaque" />
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Medal className="size-4 text-destaque" />
             {competicao.colocacao_final}
           </p>
         )}
@@ -132,29 +135,29 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
         )}
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">Campanha</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-[15px] font-semibold tracking-tight">Campanha</h2>
         <ResumoCampanha campanha={campanha} />
       </section>
 
       {artilheiros.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">Artilheiros</h2>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[15px] font-semibold tracking-tight">Artilheiros</h2>
           <ListaRanking itens={artilheiros} />
         </section>
       )}
 
       {garcons.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">Assistências</h2>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[15px] font-semibold tracking-tight">Assistências</h2>
           <ListaRanking itens={garcons} tipo="assistencias" />
         </section>
       )}
 
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">
-            Jogos <span className="font-normal">({jogos.length})</span>
+          <h2 className="text-[15px] font-semibold tracking-tight">
+            Jogos <span className="ml-1 text-sm font-normal text-muted-foreground tabular-nums">{jogos.length}</span>
           </h2>
           <SoDiretoria>
             <Button
@@ -169,7 +172,7 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
           </SoDiretoria>
         </div>
         {emOrdem.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
             Nenhum jogo cadastrado nesta competição.
           </p>
         ) : (

@@ -6,6 +6,7 @@ import { ehUuid } from "@/lib/utils";
 import {
   COLUNAS_JOGO,
   COLUNAS_JOGO_PUBLICO,
+  COLUNAS_ADVERSARIO,
   type Adversario,
   type Jogo,
   type JogoPublico,
@@ -77,8 +78,26 @@ export async function listarAdversarios(): Promise<Adversario[]> {
 
   const { data, error } = await createPublicClient()
     .from("adversarios")
-    .select("id, nome, cidade")
+    .select(COLUNAS_ADVERSARIO)
     .order("nome");
   if (error) throw new Error(`Erro ao listar adversários: ${error.message}`);
   return data as Adversario[];
+}
+
+/** Um adversário pelo id (para a tela de editar). */
+export async function buscarAdversario(id: string): Promise<Adversario | null> {
+  "use cache";
+  cacheTag(TAG_JOGOS);
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("adversarios")
+    .select(COLUNAS_ADVERSARIO)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("[adversarios] erro ao buscar:", error.code, error.message);
+    return null;
+  }
+  return data as Adversario | null;
 }

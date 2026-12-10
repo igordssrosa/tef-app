@@ -52,11 +52,11 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
         onClick={fechar}
         aria-current={ativo ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-lg px-3 py-3 text-base",
-          ativo ? "bg-primary/10 font-medium text-primary" : "hover:bg-muted",
+          "flex items-center gap-3 rounded-xl px-3 py-3 text-[15px]",
+          ativo ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >
-        <Icone className="size-5" />
+        <Icone className={cn("size-5", ativo && "text-primary")} strokeWidth={ativo ? 2.25 : 1.75} />
         {item.rotulo}
       </Link>
     );
@@ -65,7 +65,7 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Menu principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="vidro fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-5">
         {ITENS_PRINCIPAIS.map((item) => {
@@ -77,19 +77,12 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
                 href={item.href}
                 aria-current={ativo ? "page" : undefined}
                 className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                  ativo ? "text-foreground" : "text-muted-foreground",
+                  "flex h-16 flex-col items-center justify-center gap-1 text-[11px] transition-colors",
+                  ativo ? "font-semibold text-primary" : "text-muted-foreground",
                 )}
               >
-                {/* Item ativo: o ícone ganha uma "pílula" azul atrás. */}
-                <span
-                  className={cn(
-                    "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                    ativo && "bg-primary/15 text-primary",
-                  )}
-                >
-                  <Icone className="size-5" />
-                </span>
+                {/* Item ativo: azul e com traço mais firme; o resto, discreto. */}
+                <Icone className="size-[22px]" strokeWidth={ativo ? 2.25 : 1.6} />
                 {item.rotulo}
               </Link>
             </li>
@@ -100,21 +93,14 @@ function NavInferiorBase({ pathname }: { pathname: string }) {
           <Sheet open={maisAberto} onOpenChange={setMaisAberto}>
             <SheetTrigger
               className={cn(
-                "flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                maisAtivo ? "text-foreground" : "text-muted-foreground",
+                "flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] transition-colors",
+                maisAtivo ? "font-semibold text-primary" : "text-muted-foreground",
               )}
             >
-              <span
-                className={cn(
-                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                  maisAtivo && "bg-primary/15 text-primary",
-                )}
-              >
-                <Menu className="size-5" />
-              </span>
+              <Menu className="size-[22px]" strokeWidth={maisAtivo ? 2.25 : 1.6} />
               Mais
             </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
+            <SheetContent side="bottom" className="rounded-t-3xl border-t-0 pb-[env(safe-area-inset-bottom)]">
               <SheetHeader>
                 <SheetTitle>Mais</SheetTitle>
               </SheetHeader>

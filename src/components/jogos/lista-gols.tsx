@@ -145,16 +145,16 @@ function Destaque({ autor, gols }: { autor: AutorGol; gols: number }) {
   return (
     <Link
       href={`/elenco/${autor.id}`}
-      className="flex items-center gap-3 rounded-xl bg-sidebar p-3 text-sidebar-foreground transition-opacity hover:opacity-90"
+      className="flex items-center gap-3 rounded-xl bg-foreground p-3 text-background transition-opacity hover:opacity-90"
     >
       <FotoMembro url={autor.foto_url} nome={autor.nome} sizes="56px" className="size-14 shrink-0 rounded-full bg-white ring-2 ring-white/30" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-1 text-xs font-semibold tracking-wide text-sidebar-foreground/70 uppercase">
+        <span className="flex items-center gap-1 text-xs font-semibold tracking-wide text-background/70 uppercase">
           <Flame className="size-3.5 text-amber-400" />
           Destaque do jogo
         </span>
         <span className="truncate text-lg font-bold">{autor.nome}</span>
-        <span className="text-sm text-sidebar-foreground/80">{titulo}</span>
+        <span className="text-sm text-background/80">{titulo}</span>
       </div>
       <span className="flex shrink-0 gap-0.5" aria-hidden>
         {Array.from({ length: Math.min(gols, 5) }, (_, i) => (

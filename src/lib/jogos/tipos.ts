@@ -48,7 +48,11 @@ export type Adversario = {
   id: string;
   nome: string;
   cidade: string | null;
+  escudo_url: string | null;
 };
+
+/** Colunas de adversário que o visitante pode ler (grant da 0008). */
+export const COLUNAS_ADVERSARIO = "id, nome, cidade, escudo_url";
 
 /** Um jogo como o público vê (view jogos_publico). */
 export type JogoPublico = {

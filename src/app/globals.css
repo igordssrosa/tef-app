@@ -7,11 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-archivo);
+  --font-sans: var(--font-inter-tight);
   --font-heading: var(--font-sans);
-  --color-noite: var(--noite);
-  --color-noite-foreground: var(--noite-foreground);
-  --color-ouro: var(--ouro);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -60,44 +57,45 @@
 }
 
 /*
- * Cores do TEF: azul #1157af, branco e preto-azulado #111b1e.
- * Fundo "gelo" (#f3f6fa, frio, puxado para o azul) com cartões brancos;
- * "noite" (#0c2547) é a faixa do placar; "ouro" só para conquistas
- * (artilheiro, campeão, 1º lugar).
+ * Visual minimalista: base neutra (branco quente / quase preto) e o azul
+ * do TEF (#1157af) só onde importa: botão principal, item ativo, links.
+ * Superfícies com bordas finas, quase sem sombra; hierarquia pelo
+ * tamanho e peso do texto, não por caixas coloridas.
  */
 :root {
   color-scheme: light;
-  --background: #f3f6fa;
+  --background: #fafaf9;
   --foreground: #111b1e;
-  --card: oklch(1 0 0);
+  --card: #ffffff;
   --card-foreground: #111b1e;
-  --popover: oklch(1 0 0);
+  --popover: #ffffff;
   --popover-foreground: #111b1e;
   --primary: #1157af;
   --primary-foreground: #ffffff;
-  --secondary: #eef3fa;
+  --secondary: #f1f1ef;
   --secondary-foreground: #111b1e;
-  --muted: #e9eef5;
-  --muted-foreground: #5d6b78;
-  --accent: #eef3fa;
+  --muted: #f1f1ef;
+  --muted-foreground: #6b7176;
+  --accent: #f1f1ef;
   --accent-foreground: #111b1e;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #dde4ec;
-  --input: #d3dbe5;
+  --border: #e7e7e4;
+  --input: #dcdcd8;
   --ring: #1157af;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: #111b1e;
-  --sidebar-foreground: #ffffff;
+  --radius: 0.75rem;
+  /* Menu lateral (desktop): mesma cor da página, separado por uma linha. */
+  --sidebar: #fafaf9;
+  --sidebar-foreground: #111b1e;
   --sidebar-primary: #1157af;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(255 255 255 / 10%);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-accent: #efefec;
+  --sidebar-accent-foreground: #111b1e;
+  --sidebar-border: #e7e7e4;
   --sidebar-ring: #1157af;
 
   /*
@@ -107,72 +105,64 @@
    */
   --vitoria: #15803d;
   --vitoria-foreground: #ffffff;
-  --empate: #71717a;
+  --empate: #8a8f94;
   --empate-foreground: #ffffff;
-  --derrota: #dc2626;
+  --derrota: #d92d20;
   --derrota-foreground: #ffffff;
   --sucesso: #166534;
   --aviso: #92400e;
   --destaque: #f59e0b;
-
-  --noite: #0c2547;
-  --noite-foreground: #ffffff;
-  --ouro: #a8841a;
 }
 
 /*
- * Modo escuro: fundo puxado do preto-azulado do TEF (em vez de cinza).
- * O azul #1157af some sobre fundo escuro, então aqui o "primary" é um
- * azul mais claro com texto escuro por cima (contraste ~6.5:1).
+ * Modo escuro: quase preto, levemente azulado. O azul #1157af some sobre
+ * fundo escuro, então aqui o "primary" é um azul mais claro com texto
+ * escuro por cima (contraste ~6.5:1).
  */
 .dark {
   color-scheme: dark;
-  --background: #0b1215;
-  --foreground: #e8eef2;
-  --card: #131e22;
-  --card-foreground: #e8eef2;
-  --popover: #131e22;
-  --popover-foreground: #e8eef2;
+  --background: #0b0e10;
+  --foreground: #ececea;
+  --card: #121619;
+  --card-foreground: #ececea;
+  --popover: #15191c;
+  --popover-foreground: #ececea;
   --primary: #5b9be6;
-  --primary-foreground: #0b1215;
-  --secondary: #1a2a33;
-  --secondary-foreground: #e8eef2;
-  --muted: #17232a;
-  --muted-foreground: #93a3ad;
-  --accent: #1a2a33;
-  --accent-foreground: #e8eef2;
+  --primary-foreground: #0b0e10;
+  --secondary: #1a1f22;
+  --secondary-foreground: #ececea;
+  --muted: #1a1f22;
+  --muted-foreground: #8e959a;
+  --accent: #1a1f22;
+  --accent-foreground: #ececea;
   --destructive: #f87171;
-  --border: rgb(255 255 255 / 10%);
-  --input: rgb(255 255 255 / 15%);
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 13%);
   --ring: #5b9be6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: #111b1e;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #1157af;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(255 255 255 / 10%);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar: #0b0e10;
+  --sidebar-foreground: #ececea;
+  --sidebar-primary: #5b9be6;
+  --sidebar-primary-foreground: #0b0e10;
+  --sidebar-accent: rgb(255 255 255 / 6%);
+  --sidebar-accent-foreground: #ececea;
+  --sidebar-border: rgb(255 255 255 / 8%);
   --sidebar-ring: #5b9be6;
 
   /* Cores com significado (versão para fundo escuro: mais claras) */
   --vitoria: #4ade80;
-  --vitoria-foreground: #0b1215;
+  --vitoria-foreground: #0b0e10;
   --empate: #a1a1aa;
-  --empate-foreground: #0b1215;
+  --empate-foreground: #0b0e10;
   --derrota: #f87171;
-  --derrota-foreground: #0b1215;
+  --derrota-foreground: #0b0e10;
   --sucesso: #4ade80;
   --aviso: #fbbf24;
   --destaque: #fbbf24;
-
-  --noite: #0f2a4f;
-  --noite-foreground: #ffffff;
-  --ouro: #e3c25a;
 }
 
 @layer base {
@@ -181,6 +171,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
   }
   html {
     @apply font-sans;
@@ -188,40 +179,39 @@
 }
 
 /*
- * "Placar": Archivo condensada e pesada, números de largura igual.
- * Usada em placares, números de camisa, números da campanha e títulos.
+ * Números em destaque (placares, campanha, rankings): traço fino e
+ * largura igual entre os algarismos. A elegância vem do contraste entre
+ * o número grande e leve e o texto pequeno ao redor.
  */
-@utility font-placar {
-  font-family: var(--font-archivo);
-  font-stretch: 68%;
-  font-weight: 800;
+@utility font-numero {
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.005em;
-  line-height: 0.95;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
-/*
- * Linhas do campo (meio-campo e círculo central) como fundo da faixa do
- * placar. Desenho fininho, só textura: não compete com o conteúdo.
- */
-@utility fundo-campo {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='white' stroke-opacity='.07' stroke-width='2'%3E%3Cline x1='200' y1='0' x2='200' y2='240'/%3E%3Ccircle cx='200' cy='120' r='56'/%3E%3Ccircle cx='200' cy='120' r='3' fill='white' fill-opacity='.07'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(180deg, var(--sidebar) 0%, var(--noite) 100%);
-  background-size: cover, auto;
-  background-position: center;
+/* Rótulo pequeno acima de um bloco ("Próximo jogo", "Temporada 2026"). */
+@utility rotulo {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }
 
-/* Título de cada página (h1): grande, condensado, alinhado à esquerda. */
+/* Título de cada página (h1). */
 @utility titulo-pagina {
-  font-family: var(--font-archivo);
-  font-stretch: 68%;
-  font-weight: 800;
-  font-size: 2.5rem;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   text-wrap: balance;
   @media (width >= 48rem) {
-    font-size: 3rem;
+    font-size: 2.25rem;
   }
+}
+
+/* Barra com efeito vidro (cabeçalho e menu do celular). */
+@utility vidro {
+  background-color: color-mix(in oklab, var(--background) 78%, transparent);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
 }

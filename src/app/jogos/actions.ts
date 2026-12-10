@@ -5,12 +5,7 @@ import { redirect } from "next/navigation";
 import { exigirSessao } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
 import { TAG_JOGOS } from "@/lib/jogos/dados";
-import {
-  adversarioSchema,
-  jogoSchema,
-  paraBancoJogo,
-  type Adversario,
-} from "@/lib/jogos/tipos";
+import { jogoSchema, paraBancoJogo } from "@/lib/jogos/tipos";
 
 export type ResultadoAcao = { erro: string } | undefined;
 
@@ -91,32 +86,4 @@ export async function excluirJogo(id: string): Promise<ResultadoAcao> {
 
   updateTag(TAG_JOGOS);
   redirect("/jogos");
-}
-
-/**
- * Cadastro rápido de adversário, de dentro do formulário do jogo.
- * Não redireciona: devolve o adversário criado para já ficar escolhido.
- */
-export async function criarAdversario(
-  valores: unknown,
-): Promise<{ adversario: Adversario } | { erro: string }> {
-  await exigirSessao();
-  const lido = adversarioSchema.safeParse(valores);
-  if (!lido.success) return { erro: lido.error.issues[0].message };
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("adversarios")
-    .insert({ nome: lido.data.nome, cidade: lido.data.cidade || null })
-    .select("id, nome, cidade")
-    .single();
-  if (error) {
-    console.error("[adversarios] erro ao criar:", error.code, error.message);
-    if (error.code === "23505") return { erro: "Já existe um adversário com esse nome." };
-    if (error.code === "42501") return { erro: "Você não tem permissão para isso." };
-    return { erro: "Não foi possível cadastrar. Tente de novo." };
-  }
-
-  updateTag(TAG_JOGOS);
-  return { adversario: data as Adversario };
 }

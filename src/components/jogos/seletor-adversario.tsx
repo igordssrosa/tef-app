@@ -2,9 +2,11 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Check, ChevronsUpDown, Loader2, Plus, Search } from "lucide-react";
-import { criarAdversario } from "@/app/jogos/actions";
+import { salvarAdversario } from "@/app/adversarios/actions";
 import type { Adversario } from "@/lib/jogos/tipos";
 import { Mensagem } from "@/components/mensagem";
+import { EscudoTime } from "@/components/escudo";
+import { SeletorFoto, type FotoEscolhida } from "@/components/membros/seletor-foto";
 import { Campo, classeCampo } from "@/components/form/campos";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +44,7 @@ export function SeletorAdversario({
   const [busca, setBusca] = useState("");
   const [cadastrando, setCadastrando] = useState(false);
   const [cidade, setCidade] = useState("");
+  const [escudo, setEscudo] = useState<FotoEscolhida>({ tipo: "manter" });
   const [erro, setErro] = useState<string>();
   const [salvando, iniciar] = useTransition();
 
@@ -66,6 +69,7 @@ export function SeletorAdversario({
       setBusca("");
       setCadastrando(false);
       setCidade("");
+      setEscudo({ tipo: "manter" });
       setErro(undefined);
     }
   }
@@ -78,7 +82,10 @@ export function SeletorAdversario({
   function cadastrar() {
     setErro(undefined);
     iniciar(async () => {
-      const resultado = await criarAdversario({ nome: busca.trim(), cidade: cidade.trim() });
+      const fd = new FormData();
+      fd.set("dados", JSON.stringify({ nome: busca.trim(), cidade: cidade.trim() }));
+      if (escudo.tipo === "nova") fd.set("escudo", escudo.arquivo);
+      const resultado = await salvarAdversario(null, fd);
       if ("erro" in resultado) {
         setErro(resultado.erro);
         return;
@@ -98,15 +105,18 @@ export function SeletorAdversario({
         onClick={() => abrir(true)}
         className={cn("w-full justify-between px-2.5 font-normal", classeCampo)}
       >
-        <span className={cn("truncate", !escolhido && "text-muted-foreground")}>
-          {escolhido ? escolhido.nome : "Escolher adversário"}
+        <span className={cn("flex min-w-0 items-center gap-2", !escolhido && "text-muted-foreground")}>
+          {escolhido && (
+            <EscudoTime url={escolhido.escudo_url} nome={escolhido.nome} className="size-6 text-[9px]" />
+          )}
+          <span className="truncate">{escolhido ? escolhido.nome : "Escolher adversário"}</span>
         </span>
         <ChevronsUpDown className="text-muted-foreground" />
       </Button>
 
       <Dialog open={aberto} onOpenChange={abrir}>
         {/* No celular fica no alto da tela, para o teclado não cobrir. */}
-        <DialogContent className="top-4 translate-y-0 sm:top-1/2 sm:-translate-y-1/2">
+        <DialogContent className="top-4 max-h-[calc(100dvh-2rem)] translate-y-0 overflow-y-auto sm:top-1/2 sm:-translate-y-1/2">
           <DialogHeader>
             <DialogTitle>{cadastrando ? "Novo adversário" : "Adversário"}</DialogTitle>
           </DialogHeader>
@@ -131,13 +141,25 @@ export function SeletorAdversario({
                   className={classeCampo}
                 />
               </Campo>
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-medium">Escudo (opcional)</span>
+                <SeletorFoto
+                  variante="escudo"
+                  urlAtual={null}
+                  nome={busca}
+                  onChange={setEscudo}
+                />
+              </div>
               <Mensagem erro={erro} />
               <div className="flex gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   className="h-11 flex-1"
-                  onClick={() => setCadastrando(false)}
+                  onClick={() => {
+                    setCadastrando(false);
+                    setEscudo({ tipo: "manter" }); // a prévia some junto com o campo
+                  }}
                   disabled={salvando}
                 >
                   Voltar
@@ -173,8 +195,9 @@ export function SeletorAdversario({
                     <button
                       type="button"
                       onClick={() => escolher(a.id)}
-                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left hover:bg-muted"
+                      className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-muted"
                     >
+                      <EscudoTime url={a.escudo_url} nome={a.nome} className="size-8 text-[10px]" />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate font-medium">{a.nome}</span>
                         {a.cidade && (

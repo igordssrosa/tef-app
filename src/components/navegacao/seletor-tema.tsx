@@ -19,7 +19,7 @@ const OPCOES: { tema: Tema; rotulo: string; icone: LucideIcon }[] = [
  */
 export function SeletorTema({
   className,
-  classeAtivo = "bg-primary text-primary-foreground",
+  classeAtivo = "bg-background text-foreground shadow-xs ring-1 ring-border",
 }: {
   className?: string;
   /** Cor do botão escolhido (o menu lateral usa as cores dele). */
@@ -31,13 +31,13 @@ export function SeletorTema({
 
   return (
     <div className={cn("px-3", className)}>
-      <p id={idRotulo} className="mb-1.5 text-xs opacity-70">
+      <p id={idRotulo} className="mb-1.5 text-xs text-muted-foreground">
         Tema
       </p>
       <div
         role="radiogroup"
         aria-labelledby={idRotulo}
-        className="grid grid-cols-3 gap-1 rounded-lg bg-current/10 p-1"
+        className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
       >
         {OPCOES.map(({ tema, rotulo, icone: Icone }) => {
           const ativo = atual === tema;
@@ -50,7 +50,7 @@ export function SeletorTema({
               onClick={() => salvarTema(tema)}
               className={cn(
                 "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-medium transition-colors",
-                ativo ? classeAtivo : "opacity-75 hover:opacity-100",
+                ativo ? classeAtivo : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icone className="size-4" aria-hidden />

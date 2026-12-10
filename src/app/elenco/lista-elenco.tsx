@@ -127,7 +127,7 @@ function CardMembro({ membro: m, aba }: { membro: MembroPublico; aba: Aba }) {
           className={m.ativo ? undefined : "grayscale"}
         />
         {m.numero_camisa !== null && aba !== "diretoria" && (
-          <span className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-sidebar text-sm font-bold text-sidebar-foreground shadow">
+          <span className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background shadow">
             {m.numero_camisa}
           </span>
         )}

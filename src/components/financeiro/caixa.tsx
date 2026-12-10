@@ -21,10 +21,10 @@ import { cn } from "@/lib/utils";
 /** Saldo de todo o histórico, em destaque. */
 export function CartaoSaldo({ saldo }: { saldo: Saldo }) {
   return (
-    <section className="flex flex-col gap-1 rounded-2xl bg-sidebar p-5 text-sidebar-foreground">
-      <h2 className="text-sm text-sidebar-foreground/70">Saldo do caixa</h2>
+    <section className="flex flex-col gap-1 rounded-2xl bg-foreground p-5 text-background">
+      <h2 className="text-sm text-background/70">Saldo do caixa</h2>
       <p className="text-3xl font-black tabular-nums">{formatarReais(saldo.saldo)}</p>
-      <p className="text-xs text-sidebar-foreground/70">
+      <p className="text-xs text-background/70">
         Entrou {formatarReais(saldo.entradas)} · saiu {formatarReais(saldo.saidas)} desde o começo
       </p>
     </section>

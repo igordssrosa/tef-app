@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Archivo } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import { getSessao } from "@/lib/sessao";
 import { SessaoProvider } from "@/components/sessao-provider";
 import { Escudo, NomeClube } from "@/components/escudo";
@@ -12,14 +12,12 @@ import { SCRIPT_TEMA } from "@/lib/tema";
 import "./globals.css";
 
 /*
- * Archivo: uma família só, com largura variável (eixo "wdth").
- * Normal nos textos; condensada e pesada nos placares, números e títulos
- * (classe "font-placar", em globals.css), como no placar do estádio.
+ * Inter Tight: uma família só, de peso variável. Textos em 400-600;
+ * números em destaque em 300 ("font-numero", em globals.css).
  */
-const archivo = Archivo({
-  variable: "--font-archivo",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -46,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${archivo.variable} h-full antialiased`}
+      className={`${interTight.variable} h-full antialiased`}
       // O script do tema muda a classe/estilo do <html> antes do React
       // carregar: avisa o React que essa diferença é esperada.
       suppressHydrationWarning
@@ -62,15 +60,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <MenuLateral />
               <div className="flex min-w-0 flex-1 flex-col">
                 {/* Cabeçalho só no celular (no desktop o menu lateral já mostra) */}
-                <header className="flex items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground md:hidden">
-                  <Link href="/" className="flex items-center gap-3">
-                    <Escudo className="size-8 text-xs" />
-                    <span className="font-placar text-xl">
+                <header className="vidro sticky top-0 z-30 flex h-14 items-center border-b px-4 md:hidden">
+                  <Link href="/" className="flex items-center gap-2.5">
+                    <Escudo className="size-7 text-[10px]" />
+                    <span className="text-[15px] font-semibold tracking-tight">
                       <NomeClube />
                     </span>
                   </Link>
                 </header>
-                <main className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+                <main className="flex flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
                   {children}
                 </main>
               </div>

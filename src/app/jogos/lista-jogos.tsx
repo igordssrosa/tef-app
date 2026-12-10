@@ -126,7 +126,7 @@ function Grupo({ titulo, jogos }: { titulo: string; jogos: JogoPublico[] }) {
       <h2 className="text-sm font-semibold text-muted-foreground">
         {titulo} <span className="font-normal">({jogos.length})</span>
       </h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col divide-y">
         {jogos.map((j) => (
           <li key={j.id}>
             <CartaoJogo jogo={j} />

@@ -82,7 +82,7 @@ async function Perfil({ params }: Pick<PageProps<"/elenco/[id]">, "params">) {
             className={`rounded-2xl ${membro.ativo ? "" : "grayscale"}`}
           />
           {membro.numero_camisa !== null && membro.eh_jogador && (
-            <span className="absolute -right-2 -bottom-2 flex size-12 items-center justify-center rounded-full border-4 border-background bg-sidebar text-lg font-bold text-sidebar-foreground">
+            <span className="absolute -right-2 -bottom-2 flex size-12 items-center justify-center rounded-full border-4 border-background bg-foreground text-lg font-bold text-background">
               {membro.numero_camisa}
             </span>
           )}

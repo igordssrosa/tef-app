@@ -10,8 +10,8 @@ export const TEMAS: readonly Tema[] = ["claro", "escuro", "automatico"];
 export const TEMA_PADRAO: Tema = "automatico";
 export const CHAVE_TEMA = "tema";
 
-/** Cor da barra do navegador/celular: azul no claro, preto-azulado no escuro. */
-const COR_BARRA = { claro: "#1157af", escuro: "#111b1e" } as const;
+/** Cor da barra do navegador/celular: a mesma do fundo da página. */
+const COR_BARRA = { claro: "#fafaf9", escuro: "#0b0e10" } as const;
 
 const CONSULTA_ESCURO = "(prefers-color-scheme: dark)";
 

@@ -49,7 +49,7 @@ export function ListaRanking({
   const [singular, plural] = UNIDADE[tipo];
 
   return (
-    <ol className="flex flex-col divide-y rounded-2xl border bg-card">
+    <ol className="flex flex-col divide-y">
       {lista.map((a) => {
         const nome = nomeExibicao(a);
         const lider = a.posicao === 1;
@@ -57,40 +57,40 @@ export function ListaRanking({
           <li key={a.membro_id}>
             <Link
               href={`/elenco/${a.membro_id}`}
-              className="flex items-center gap-3 p-3 transition-colors hover:bg-muted/50"
+              className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/60"
             >
               <span
                 className={cn(
-                  "font-placar w-7 shrink-0 text-center text-2xl text-muted-foreground",
-                  lider && "text-ouro",
+                  "w-5 shrink-0 text-center text-sm tabular-nums text-muted-foreground",
+                  lider && "font-semibold text-foreground",
                 )}
               >
-                {a.posicao}º
+                {a.posicao}
               </span>
               <FotoMembro
                 url={a.foto_url}
                 nome={a.nome}
                 sizes="40px"
-                className={cn("size-10 shrink-0 rounded-full", lider && "ring-2 ring-ouro ring-offset-2 ring-offset-card")}
+                className="size-10 shrink-0 rounded-full"
               />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="truncate font-semibold">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="truncate font-medium">
                   {nome}
                   {!a.ativo && (
                     <span className="ml-1.5 text-xs font-normal text-muted-foreground">(inativo)</span>
                   )}
                 </span>
-                {/* Barrinha proporcional ao total do líder. */}
-                <span aria-hidden className="h-1.5 w-full rounded-full bg-muted">
+                {/* Linha fina proporcional ao total do líder. */}
+                <span aria-hidden className="h-0.5 w-full rounded-full bg-muted">
                   <span
-                    className={cn("block h-full rounded-full", lider ? "bg-ouro" : "bg-primary")}
+                    className={cn("block h-full rounded-full", lider ? "bg-primary" : "bg-foreground/25")}
                     style={{ width: `${(a.total / maximo) * 100}%` }}
                   />
                 </span>
               </div>
-              <span className="flex shrink-0 flex-col items-end leading-tight">
-                <span className="font-placar text-3xl">{a.total}</span>
-                <span className="text-[11px] text-muted-foreground">{a.total === 1 ? singular : plural}</span>
+              <span className="flex w-12 shrink-0 flex-col items-end leading-none">
+                <span className="font-numero text-[1.75rem]">{a.total}</span>
+                <span className="mt-1 text-[11px] text-muted-foreground">{a.total === 1 ? singular : plural}</span>
               </span>
             </Link>
           </li>

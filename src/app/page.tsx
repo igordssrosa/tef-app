@@ -40,48 +40,46 @@ export default async function Inicio() {
   const garcons = montarRanking(assistencias.filter((a) => a.temporada === temporada));
 
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 p-4 pt-5 md:p-8">
       <PlacarInicio ultimo={ultimo} proximo={proximo} />
 
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 pt-6 md:p-8">
-        {/* Só a diretoria logada vê (lido na hora, fora do cache público). */}
-        <SoDiretoria>
-          <CartaoFinanceiro />
-        </SoDiretoria>
+      {/* Só a diretoria logada vê (lido na hora, fora do cache público). */}
+      <SoDiretoria>
+        <CartaoFinanceiro />
+      </SoDiretoria>
 
-        {temporada && (
-          <>
+      {temporada && (
+        <>
+          <section className="flex flex-col gap-3">
+            <TituloSecao
+              titulo={`Temporada ${temporada}`}
+              href={`/estatisticas?temporada=${temporada}`}
+              link="Estatísticas"
+            />
+            <ResumoCampanha campanha={campanha} />
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <TituloSecao
+              titulo={`Artilheiros de ${temporada}`}
+              href={`/estatisticas?temporada=${temporada}`}
+              link="Ver todos"
+            />
+            <ListaRanking itens={artilheiros} limite={5} />
+          </section>
+
+          {garcons.length > 0 && (
             <section className="flex flex-col gap-3">
               <TituloSecao
-                titulo={`Temporada ${temporada}`}
-                href={`/estatisticas?temporada=${temporada}`}
-                link="Estatísticas"
-              />
-              <ResumoCampanha campanha={campanha} />
-            </section>
-
-            <section className="flex flex-col gap-3">
-              <TituloSecao
-                titulo={`Artilheiros de ${temporada}`}
+                titulo={`Assistências de ${temporada}`}
                 href={`/estatisticas?temporada=${temporada}`}
                 link="Ver todos"
               />
-              <ListaRanking itens={artilheiros} limite={5} />
+              <ListaRanking itens={garcons} tipo="assistencias" limite={5} />
             </section>
-
-            {garcons.length > 0 && (
-              <section className="flex flex-col gap-3">
-                <TituloSecao
-                  titulo={`Assistências de ${temporada}`}
-                  href={`/estatisticas?temporada=${temporada}`}
-                  link="Ver todos"
-                />
-                <ListaRanking itens={garcons} tipo="assistencias" limite={5} />
-              </section>
-            )}
-          </>
-        )}
-      </div>
-    </>
+          )}
+        </>
+      )}
+    </div>
   );
 }

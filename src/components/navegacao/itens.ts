@@ -3,6 +3,7 @@ import {
   CalendarDays,
   House,
   Settings,
+  Shield,
   Trophy,
   Users,
   Wallet,
@@ -22,6 +23,7 @@ export const ITENS_PRINCIPAIS: ItemNav[] = [
 /** Itens públicos secundários (no celular ficam dentro de "Mais"). */
 export const ITENS_SECUNDARIOS: ItemNav[] = [
   { href: "/competicoes", rotulo: "Competições", icone: Trophy },
+  { href: "/adversarios", rotulo: "Adversários", icone: Shield },
 ];
 
 export const ITEM_FINANCEIRO: ItemNav = {

@@ -16,14 +16,14 @@ export function TituloSecao({
 }) {
   return (
     <div className={cn("flex items-baseline justify-between gap-2", className)}>
-      <h2 className="text-lg font-bold tracking-tight">{titulo}</h2>
+      <h2 className="text-[15px] font-semibold tracking-tight">{titulo}</h2>
       {href && link && (
         <Link
           href={href}
-          className="flex shrink-0 items-center text-sm font-medium text-primary hover:underline"
+          className="flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {link}
-          <ChevronRight className="size-4" />
+          <ChevronRight className="size-3.5" />
         </Link>
       )}
     </div>

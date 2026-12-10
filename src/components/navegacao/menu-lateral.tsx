@@ -36,33 +36,31 @@ function MenuLateralBase({ pathname }: { pathname: string }) {
         href={item.href}
         aria-current={ativo ? "page" : undefined}
         className={cn(
-          // Marcador azul à esquerda no item ativo (como a faixa de capitão).
-          "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-          "before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-sidebar-primary before:opacity-0",
+          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
           ativo
-            ? "bg-sidebar-accent text-sidebar-foreground before:opacity-100"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+            ? "bg-sidebar-accent font-medium text-sidebar-foreground"
+            : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
         )}
       >
-        <Icone className="size-4" />
+        <Icone className={cn("size-4", ativo && "text-sidebar-primary")} strokeWidth={ativo ? 2.25 : 1.75} />
         {item.rotulo}
       </Link>
     );
   };
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
-      <Link href="/" className="flex items-center gap-3 px-5 pt-6 pb-7">
-        <Escudo className="size-11" />
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
+      <Link href="/" className="flex items-center gap-3 px-5 pt-7 pb-8">
+        <Escudo className="size-9 text-[11px]" />
         <span className="leading-tight">
-          <span className="font-placar block text-xl">
+          <span className="block text-[15px] font-semibold tracking-tight">
             <NomeClube />
           </span>
-          <span className="block text-xs opacity-70">Central da Diretoria</span>
+          <span className="block text-xs text-muted-foreground">Central da Diretoria</span>
         </span>
       </Link>
 
-      <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Menu principal">
+      <nav className="flex flex-1 flex-col gap-0.5 px-3" aria-label="Menu principal">
         {ITENS_PRINCIPAIS.map(renderItem)}
         {ITENS_SECUNDARIOS.map(renderItem)}
         <Suspense fallback={null}>
@@ -70,11 +68,8 @@ function MenuLateralBase({ pathname }: { pathname: string }) {
         </Suspense>
       </nav>
 
-      <div className="flex flex-col gap-3 border-t border-sidebar-border px-3 py-3">
-        <SeletorTema
-          className="px-0"
-          classeAtivo="bg-sidebar-primary text-sidebar-primary-foreground"
-        />
+      <div className="flex flex-col gap-3 border-t border-sidebar-border px-3 py-4">
+        <SeletorTema className="px-0" />
         <Suspense fallback={<LinkAreaDiretoria />}>
           <BlocoConta />
         </Suspense>

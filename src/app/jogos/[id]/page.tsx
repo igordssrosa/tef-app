@@ -90,8 +90,8 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
   return (
     <>
       {/* Placar */}
-      <section className="flex flex-col items-center gap-3 rounded-2xl bg-sidebar p-5 text-sidebar-foreground">
-        <span className="text-center text-xs text-sidebar-foreground/70">
+      <section className="flex flex-col items-center gap-3 rounded-2xl bg-foreground p-5 text-background">
+        <span className="text-center text-xs text-background/70">
           {jogo.tipo === "oficial"
             ? [jogo.competicao_nome, jogo.fase].filter(Boolean).join(" · ")
             : ROTULO_TIPO_JOGO.amistoso}
@@ -105,11 +105,11 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
           <div className="flex flex-col items-center">
             {jogo.status === "realizado" ? (
               <span className="text-4xl font-black tabular-nums">
-                {jogo.gols_pro} <span className="text-sidebar-foreground/50">x</span>{" "}
+                {jogo.gols_pro} <span className="text-background/50">x</span>{" "}
                 {jogo.gols_contra}
               </span>
             ) : (
-              <span className="text-2xl font-bold text-sidebar-foreground/60">
+              <span className="text-2xl font-bold text-background/60">
                 {ehWo ? "W.O." : "x"}
               </span>
             )}
@@ -128,7 +128,7 @@ async function Detalhe({ params }: Pick<PageProps<"/jogos/[id]">, "params">) {
           </Suspense>
         )}
 
-        {penaltis && <span className="text-sm text-sidebar-foreground/80">{penaltis}</span>}
+        {penaltis && <span className="text-sm text-background/80">{penaltis}</span>}
 
         <div className="flex items-center gap-2">
           {jogo.resultado ? (
@@ -352,12 +352,12 @@ async function AutoresNoPlacar({ jogoId }: { jogoId: string }) {
   if (gols.length === 0) return null;
   const nomes = Object.fromEntries(membros.map((m) => [m.id, nomeExibicao(m)]));
   return (
-    <ul className="flex w-full flex-col gap-1 border-t border-white/10 pt-3 text-xs text-sidebar-foreground/85">
+    <ul className="flex w-full flex-col gap-1 border-t border-background/15 pt-3 text-xs text-background/85">
       {resumoAutores(gols, nomes).map((a) => (
         <li key={a.chave} className="flex items-center gap-1.5">
           <Goal className="size-3.5 shrink-0" />
           <span className="font-semibold">{a.nome}</span>
-          {a.detalhe && <span className="text-sidebar-foreground/60">{a.detalhe}</span>}
+          {a.detalhe && <span className="text-background/60">{a.detalhe}</span>}
         </li>
       ))}
     </ul>

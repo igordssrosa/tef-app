@@ -38,14 +38,14 @@ export function BlocoConta({
 
   return (
     <div className={className}>
-      <p className="truncate px-3 text-xs opacity-70" title={sessao.email ?? ""}>
+      <p className="truncate px-3 pb-1 text-xs text-muted-foreground" title={sessao.email ?? ""}>
         {sessao.email}
         {sessao.papel && <span className="block capitalize">{sessao.papel}</span>}
       </p>
       <Link
         href="/redefinir-senha"
         onClick={aoNavegar}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-current/10"
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <KeyRound className="size-4" />
         Trocar senha
@@ -53,7 +53,7 @@ export function BlocoConta({
       <form action={sair}>
         <button
           type="submit"
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-current/10"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <LogOut className="size-4" />
           Sair
@@ -75,7 +75,7 @@ export function LinkAreaDiretoria({
       <Link
         href="/login"
         onClick={aoNavegar}
-        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm opacity-70 hover:opacity-100"
+        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <LogIn className="size-4" />
         Área da diretoria

@@ -173,7 +173,7 @@ async function Detalhe({ params }: Pick<PageProps<"/competicoes/[id]">, "params"
             Nenhum jogo cadastrado nesta competição.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y">
             {emOrdem.map((j) => (
               <li key={j.id}>
                 <CartaoJogo jogo={j} />

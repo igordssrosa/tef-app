@@ -29,7 +29,7 @@ export default async function PaginaElenco() {
         </SoDiretoria>
       </div>
 
-      {/* Ordem e modo (grade/lista) ficam no endereço: só existe na hora da visita. */}
+      {/* A ordem fica no endereço (?ordem=): só existe na hora da visita. */}
       <Suspense fallback={<Carregando />}>
         <ListaElenco membros={membros} />
       </Suspense>

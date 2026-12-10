@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { LayoutGrid, List, Search, UserX } from "lucide-react";
+import { Search, UserX } from "lucide-react";
 import { permissoes, useSessao } from "@/components/sessao-provider";
 import { FotoMembro } from "@/components/membros/foto-membro";
 import { Filtro } from "@/components/form/filtro";
@@ -19,7 +19,6 @@ import {
 import { cn, normalizarTexto } from "@/lib/utils";
 
 type Aba = "jogadores" | "diretoria" | "inativos";
-type Modo = "grade" | "lista";
 type Ordem = "nome" | "numero" | "posicao";
 
 const ORDENS: { valor: Ordem; rotulo: string }[] = [
@@ -27,24 +26,6 @@ const ORDENS: { valor: Ordem; rotulo: string }[] = [
   { valor: "numero", rotulo: "Número" },
   { valor: "posicao", rotulo: "Posição" },
 ];
-
-// ---------------------------------------------------------------------
-// Grade ou lista: fica no endereço (?modo=lista) e é lembrado no aparelho.
-// ---------------------------------------------------------------------
-const CHAVE_MODO = "elenco-modo";
-const ouvintesModo = new Set<() => void>();
-function assinarModo(aviso: () => void) {
-  ouvintesModo.add(aviso);
-  return () => ouvintesModo.delete(aviso);
-}
-function lerModoSalvo(): Modo | null {
-  const v = localStorage.getItem(CHAVE_MODO);
-  return v === "lista" || v === "grade" ? v : null;
-}
-function salvarModo(modo: Modo) {
-  localStorage.setItem(CHAVE_MODO, modo);
-  ouvintesModo.forEach((aviso) => aviso());
-}
 
 /** Posição para ordenar: goleiro → atacante; sem posição no fim. */
 function ordemPosicao(p: Posicao | null) {
@@ -58,10 +39,6 @@ export function ListaElenco({ membros }: { membros: MembroPublico[] }) {
   const [aba, setAba] = useState<Aba>("jogadores");
   const [busca, setBusca] = useState("");
 
-  const modoSalvo = useSyncExternalStore(assinarModo, lerModoSalvo, () => null);
-  const modoEndereco = params.get("modo");
-  const modo: Modo =
-    modoEndereco === "lista" || modoEndereco === "grade" ? modoEndereco : (modoSalvo ?? "grade");
   const ordemEndereco = params.get("ordem");
   const ordem: Ordem = ORDENS.some((o) => o.valor === ordemEndereco)
     ? (ordemEndereco as Ordem)
@@ -73,11 +50,6 @@ export function ListaElenco({ membros }: { membros: MembroPublico[] }) {
     else novos.delete(chave);
     const q = novos.toString();
     router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
-  }
-
-  function escolherModo(novo: Modo) {
-    salvarModo(novo);
-    mudarEndereco("modo", novo === "grade" ? null : novo);
   }
 
   const visiveis = useMemo(() => {
@@ -154,53 +126,21 @@ export function ListaElenco({ membros }: { membros: MembroPublico[] }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {aba !== "diretoria" && (
-            <div className="w-40">
-              <Filtro
-                rotulo="Ordenar por"
-                valor={ordem === "nome" ? "" : ordem}
-                onChange={(v) => mudarEndereco("ordem", v || null)}
-              >
-                {ORDENS.map((o) => (
-                  <option key={o.valor} value={o.valor === "nome" ? "" : o.valor}>
-                    Por {o.rotulo.toLowerCase()}
-                  </option>
-                ))}
-              </Filtro>
-            </div>
-          )}
-          <div
-            role="radiogroup"
-            aria-label="Modo de exibição"
-            className="ml-auto flex rounded-full bg-muted p-[3px]"
-          >
-            {(
-              [
-                { valor: "grade", rotulo: "Grade", icone: LayoutGrid },
-                { valor: "lista", rotulo: "Lista", icone: List },
-              ] as const
-            ).map(({ valor, rotulo, icone: Icone }) => (
-              <button
-                key={valor}
-                type="button"
-                role="radio"
-                aria-checked={modo === valor}
-                aria-label={rotulo}
-                title={rotulo}
-                onClick={() => escolherModo(valor)}
-                className={cn(
-                  "grid h-[34px] w-10 place-items-center rounded-full transition-colors",
-                  modo === valor
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <Icone className="size-4" />
-              </button>
-            ))}
+        {aba !== "diretoria" && (
+          <div className="w-40">
+            <Filtro
+              rotulo="Ordenar por"
+              valor={ordem === "nome" ? "" : ordem}
+              onChange={(v) => mudarEndereco("ordem", v || null)}
+            >
+              {ORDENS.map((o) => (
+                <option key={o.valor} value={o.valor === "nome" ? "" : o.valor}>
+                  Por {o.rotulo.toLowerCase()}
+                </option>
+              ))}
+            </Filtro>
           </div>
-        </div>
+        )}
       </div>
 
       {visiveis.length === 0 ? (
@@ -219,28 +159,18 @@ export function ListaElenco({ membros }: { membros: MembroPublico[] }) {
                 </span>
               </h2>
             )}
-            {modo === "grade" ? (
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
-                {g.membros.map((m) => (
-                  <li key={m.id}>
-                    <CardMembro membro={m} aba={aba} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ul className="flex flex-col divide-y">
-                {g.membros.map((m) => (
-                  <li key={m.id}>
-                    <LinhaMembro
-                      membro={m}
-                      aba={aba}
-                      comNumero={comNumero}
-                      comDetalhe={!porPosicao}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="flex flex-col divide-y">
+              {g.membros.map((m) => (
+                <li key={m.id}>
+                  <LinhaMembro
+                    membro={m}
+                    aba={aba}
+                    comNumero={comNumero}
+                    comDetalhe={!porPosicao}
+                  />
+                </li>
+              ))}
+            </ul>
           </section>
         ))
       )}
@@ -264,38 +194,6 @@ function detalheMembro(m: MembroPublico, aba: Aba) {
   if (m.posicao) return ROTULO_POSICAO[m.posicao];
   if (m.eh_diretor) return m.cargo_diretoria || "Diretoria";
   return null;
-}
-
-function CardMembro({ membro: m, aba }: { membro: MembroPublico; aba: Aba }) {
-  const nome = nomeExibicao(m);
-  const detalhe = detalheMembro(m, aba);
-  const numero = aba !== "diretoria" ? m.numero_camisa : null;
-
-  return (
-    <Link
-      href={`/elenco/${m.id}`}
-      className="group flex flex-col gap-2.5 rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <FotoMembro
-        url={m.foto_url}
-        nome={nome}
-        sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw"
-        className={cn(
-          "rounded-2xl transition-transform duration-300 group-hover:scale-[1.015]",
-          !m.ativo && "grayscale",
-        )}
-      />
-      <div className="flex items-start gap-2 px-0.5">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-medium">{nome}</span>
-          {detalhe && <span className="truncate text-xs text-muted-foreground">{detalhe}</span>}
-        </div>
-        {numero !== null && (
-          <span className="font-numero shrink-0 text-2xl text-muted-foreground">{numero}</span>
-        )}
-      </div>
-    </Link>
-  );
 }
 
 function LinhaMembro({

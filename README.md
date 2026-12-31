@@ -144,13 +144,3 @@ Acesse **http://localhost:3000**.
 | `npm run build` | Build de produção |
 | `npm run lint` | Análise estática com ESLint |
 | `npm run teste:seguranca` | Testa a API como visitante e confirma que dados privados não vazam |
-
-## 🧑‍💻 Autor
-
-[@igordssrosa](https://github.com/igordssrosa)
-
----
-
-<div align="center">
-Feito com ⚽ e ☕ para o TEF Futebol Clube
-</div>

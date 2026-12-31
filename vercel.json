@@ -1,3 +1,10 @@
 {
-  "crons": [{ "path": "/api/manter-ativo", "schedule": "0 12 * * 1,4" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "manter-ativo": {
+      "schedule": "0 12 * * 1,4",
+      "path": "/api/manter-ativo",
+      "requestMethod": "GET"
+    }
+  }
 }
